@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>お題ナンバー</title>
+<title>あそび部屋</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -34,7 +34,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 .logo{font-size:clamp(28px,6vw,44px)}.logo span{color:var(--ac2)}
 #roomTag{font-weight:800;background:#ffffff18;border-radius:999px;padding:6px 14px}
 </style>
-<header><h1 class="logo">お題<span>ナンバー</span></h1><div id="roomTag" class="hide"></div></header>
+<header><h1 class="logo">あそび<span>部屋</span></h1><div id="roomTag" class="hide"></div></header>
 
 <!-- 入室画面 -->
 <style>
@@ -55,8 +55,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
     <div class="cd c3"><b>97</b><i>最強クラス</i></div>
   </div>
   <form id="entryForm" class="panel">
-    <h2 style="font-size:24px">あそびかた</h2>
-    <p class="mute" style="margin:0">1〜100の数字カードが配られます。お題（例：強さ順）に沿って、自分の数字を「キャラや物の名前」で表現。みんなで相談して、カードを小さい順に並べられたらクリア！</p>
+    <h2 style="font-size:24px">あそべるゲーム</h2>
+    <p class="mute" style="margin:0"><b style="color:var(--ac2)">お題ナンバー</b>：1〜100の数字をお題に沿った「キャラや物」で表現して、みんなで小さい順に並べる協力ゲーム。<br><b style="color:var(--ac2)">知ったかぶり</b>：ランダムに作られた謎の言葉を、持ち時間内にそれっぽく説明。最後に投票して「一番わかってなさそうな人」が負け。</p>
     <label>名前<input id="nameIn" maxlength="12" placeholder="ニックネーム" required></label>
     <button type="button" id="createBtn">部屋を作る（ホスト）</button>
     <div class="row" style="flex-wrap:nowrap"><input id="codeIn" maxlength="4" placeholder="部屋コード4文字" style="text-transform:uppercase"><button type="button" id="joinBtn" class="y" style="flex:none">参加</button></div>
@@ -86,10 +86,18 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   </div>
   <div class="panel set">
     <h2 style="font-size:20px">ゲーム設定</h2>
+    <div><div class="mute">ゲーム</div><div class="seg" id="gameSeg"></div></div>
+    <div id="setShi" class="set hide">
+      <div><div class="mute">1人の持ち時間</div><div class="seg" id="secSeg"></div></div>
+      <div><div class="mute">ターン数（全員が何周するか）</div><div class="seg" id="turnSeg"></div></div>
+      <div><div class="mute">モード</div><div class="seg" id="modeSeg"></div><div class="mute" id="modeHelp" style="margin-top:4px"></div></div>
+    </div>
+    <div id="setNum" class="set">
     <div><div class="mute">1人あたりのカード枚数</div><div class="seg" id="cardSeg"></div></div>
     <div><div class="mute">お題</div>
       <div class="row" style="flex-wrap:nowrap"><input id="themeIn" maxlength="40" placeholder="例：ドラゴンボールのキャラの強さ"><button class="sub" id="randTheme" style="flex:none">ランダム</button></div>
       <div class="mute" style="margin-top:4px">1 = <input id="lowIn" maxlength="12" style="width:9em;min-height:34px;display:inline-block" placeholder="弱い"> ／ 100 = <input id="highIn" maxlength="12" style="width:9em;min-height:34px;display:inline-block" placeholder="強い"></div>
+    </div>
     </div>
     <button id="startBtn">ゲーム開始</button>
     <div id="lobbyMsg" class="mute"></div>
@@ -144,6 +152,64 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   <div class="actions" id="hostActs"></div>
 </section>
 
+<!-- 知ったかぶり -->
+<style>
+#shitta{display:grid;gap:18px}
+.wordBox{text-align:center;padding:10px 0 0}
+.wordBox .lbl{color:var(--mute);font-weight:800;font-size:14px}
+.wordBox .big{font-size:clamp(40px,10vw,84px);color:var(--ac2);margin:6px 0;letter-spacing:.04em;overflow-wrap:anywhere}
+.meaning{max-width:640px;margin:0 auto;background:var(--card);color:var(--cink);border-radius:16px;padding:12px 16px;font-weight:800;text-align:center}
+.meaning.wolf{background:var(--ng);color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+.speaker{text-align:center;display:grid;gap:10px;justify-items:center}
+.speaker .who{font-family:"Dela Gothic One";font-size:clamp(26px,5vw,38px)}
+.ring{--p:100;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ac) calc(var(--p)*1%),#ffffff1c 0)}
+.ring b{width:120px;height:120px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;font-family:"Dela Gothic One";font-weight:400;font-size:46px}
+.ring.hot{background:conic-gradient(var(--ng) calc(var(--p)*1%),#ffffff1c 0)}
+#sayIn{max-width:420px}
+.sayLive{min-height:3em;font-weight:800;font-size:18px;overflow-wrap:anywhere}
+.order{list-style:none;padding:0;margin:0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.order li{padding:4px 12px;border-radius:999px;background:#ffffff18;font-size:14px;font-weight:800}
+.order li.now{background:var(--ac);color:#fff}
+.log{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px;max-height:360px;overflow:auto}
+.log li{background:#ffffff12;border-radius:12px;padding:8px 12px}
+.log li b{color:var(--ac2);margin-right:6px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.vgrid button{min-height:64px;background:#ffffff1c;color:var(--ink);font-size:17px}
+.vgrid button.on{background:var(--ac2);color:var(--cink)}
+.tally{display:grid;gap:8px;margin-top:10px}
+.tally div{display:grid;grid-template-columns:7em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-weight:800}
+.tally i{display:block;height:22px;border-radius:8px;background:var(--ac);font-style:normal}
+.tally .lose i{background:var(--ng)}
+</style>
+<section id="shitta" class="hide">
+  <div class="wordBox"><div class="lbl" id="shiLbl">今回の言葉</div><div class="big" id="wordShow"></div></div>
+  <div id="meanBox"></div>
+  <div class="stage" id="spStage">
+    <div class="panel speaker">
+      <div class="mute" id="turnInfo"></div>
+      <div class="who" id="whoShow"></div>
+      <div class="ring" id="ring"><b id="secShow">10</b></div>
+      <div class="sayLive" id="sayLive"></div>
+      <input id="sayIn" maxlength="80" placeholder="説明を打つ（通話で話すならメモ程度でOK）" class="hide">
+      <button id="doneBtn" class="y hide">説明おわり</button>
+      <ul class="order" id="orderShow"></ul>
+    </div>
+    <div class="panel"><h2 style="font-size:20px">これまでの説明</h2><ul class="log" id="logShow"></ul></div>
+  </div>
+  <div class="panel hide" id="voteBox">
+    <h2 style="font-size:22px">投票：一番わかってなさそうなのは？</h2>
+    <div class="mute" id="voteInfo"></div>
+    <div class="vgrid" id="vgrid"></div>
+  </div>
+  <div class="panel hide" id="shiRes">
+    <div id="shiResHead" style="text-align:center"></div>
+    <div class="tally" id="tally"></div>
+  </div>
+  <div class="actions" id="shiActs"></div>
+</section>
+
 <p class="mute" style="text-align:center;margin-top:30px">ホストがページを閉じると部屋は終了します。通信はブラウザ同士の直接接続（PeerJS）です。</p>
 </main>
 
@@ -169,7 +235,20 @@ const qs=new URLSearchParams(location.search);if(qs.get('room'))$('codeIn').valu
 let peer=null,isHost=false,hostConn=null,myCode='',view=null;
 // ===== ホスト側の状態 =====
 let S=null;const conns=new Map(); // token -> conn
-function newState(){return{phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,result:null}}
+function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,result:null,st:{sec:10,turns:3,wolf:false},sp:null}}
+let pidN=0;const addPlayer=(tk,name)=>S.players.push({token:tk,pid:'p'+(pidN++),name,on:true});
+// ===== 知ったかぶり：言葉と意味のランダム生成 =====
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const MORA='ア カ サ タ ナ ハ マ ヤ ラ ワ ガ ザ ダ バ パ イ キ シ チ ニ ヒ ミ リ ギ ジ ビ ピ ウ ク ス ツ ヌ フ ム ユ ル グ ズ ブ プ エ ケ セ テ ネ ヘ メ レ ゲ ゼ デ ベ ペ オ コ ソ ト ノ ホ モ ヨ ロ ゴ ゾ ド ボ ポ キャ キュ キョ シャ シュ ショ チャ チュ チョ ニャ リュ ジョ ピョ ファ フィ ティ ディ ヴァ'.split(' ');
+const MID=['ン','ー','ッ','',''];
+const TAIL=['ール','ティング','ゲン','ラム','ポン','ネシア','リウム','ッチ','ロジー','バーン','ドロ','チーノ','モス','ザード','','','',''];
+function genWord(){let w='';const n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++){w+=pick(MORA);if(i<n-1&&Math.random()<.35)w+=pick(MID)}w+=pick(TAIL);
+  w=w.replace(/ーー+/g,'ー').replace(/ッッ+/g,'ッ').replace(/ッ(ー|ン)/g,'$1');if(w.length<3)w+=pick(TAIL.filter(Boolean));return w}
+const M_ERA=['江戸時代の','北欧で生まれた','昭和の','南米発祥の','中世ヨーロッパの','最近SNSで流行っている','明治時代の','アフリカの','理系の研究室で使われる','漁師の間で使われる'];
+const M_WHAT=['料理','楽器','スポーツ','おまじない','掃除道具','あいさつ','ダンス','保存食','占い','ボードゲーム','髪型','工具','祭り','お菓子','ことわざ','寝具'];
+const M_HOW=['冬至の日にだけ使う','左手だけで扱う','3人以上で行う','必ず目を閉じてやる','雨の日に価値が上がる','結婚式でよく見かける','子どもが最初に覚える','失敗すると縁起が悪いとされる','職人しか正しく扱えない','満月の夜に効果が強まる'];
+function genMeaning(){return pick(M_ERA)+pick(M_WHAT)+'の一種で、'+pick(M_HOW)+'もの。'}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 function getName(){const n=$('nameIn').value.trim();if(!n){$('entryMsg').textContent='名前を入れてください';return null}try{localStorage.setItem('odai_name',n)}catch(e){}return n}
 function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
@@ -178,7 +257,7 @@ function checkLib(){if(typeof Peer==='undefined'){$('entryMsg').textContent='通
 $('createBtn').onclick=()=>{const name=getName();if(!name||!checkLib())return;
   $('entryMsg').textContent='部屋を作成中…';myCode=genCode();isHost=true;
   peer=new Peer(PREFIX+myCode);
-  peer.on('open',()=>{S=newState();S.players.push({token,name,on:true});peer.on('connection',onClientConn);enter();broadcast()});
+  peer.on('open',()=>{S=newState();addPlayer(token,name);setInterval(tick,200);peer.on('connection',onClientConn);enter();broadcast()});
   peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();$('createBtn').onclick()}else $('entryMsg').textContent='エラー: '+e.type});
 };
 $('joinBtn').onclick=()=>{const name=getName();if(!name||!checkLib())return;
@@ -203,15 +282,24 @@ function onClientConn(c){
     if(d.t==='hello'){const tk=String(d.token||'').slice(0,40),nm=String(d.name||'').slice(0,12)||'名無し';c._tk=tk;
       const old=conns.get(tk);if(old&&old!==c)try{old.close()}catch(e){}
       conns.set(tk,c);let p=S.players.find(p=>p.token===tk);
-      if(p){p.on=true;p.name=nm}else{if(S.players.length>=10){c.send({t:'full',msg:'満員です（最大10人）'});return}S.players.push({token:tk,name:nm,on:true})}
+      if(p){p.on=true;p.name=nm}else{if(S.players.length>=10){c.send({t:'full',msg:'満員です（最大10人）'});return}addPlayer(tk,nm)}
       broadcast()}
     else if(d.t==='act'&&c._tk)act(c._tk,d);
   });
-  c.on('close',()=>{if(c._tk&&conns.get(c._tk)===c){conns.delete(c._tk);const p=S.players.find(p=>p.token===c._tk);if(p)p.on=false;broadcast()}});
+  c.on('close',()=>{if(c._tk&&conns.get(c._tk)===c){conns.delete(c._tk);const p=S.players.find(p=>p.token===c._tk);if(p)p.on=false;if(S.phase==='vote')checkVotes();broadcast()}});
 }
 function viewFor(tk){const v=JSON.parse(JSON.stringify(S));
   if(v.phase!=='result')for(const id in v.cards)if(v.cards[id].owner!==tk)v.cards[id].value=null;
+  const pidOf=t=>(S.players.find(p=>p.token===t)||{}).pid;
   v.players.forEach(p=>{p.me=p.token===tk;p.host=p.token===S.players[0].token;delete p.token});
+  v.myPid=pidOf(tk);
+  if(v.sp){const sp=v.sp,done=v.phase==='sres';
+    sp.order=S.sp.order.map(pidOf);sp.remain=Math.max(0,S.sp.endsAt-Date.now());
+    sp.youWolf=S.sp.wolf===tk;sp.inGame=S.sp.order.includes(tk);
+    if(!done&&(!S.st.wolf||sp.youWolf))sp.meaning=null;
+    sp.wolf=done&&S.sp.wolf?pidOf(S.sp.wolf):null;
+    sp.myVote=S.sp.votes[tk]||null;sp.votedCount=Object.keys(S.sp.votes).length;
+    sp.votes=done?Object.fromEntries(Object.entries(S.sp.votes).map(([a,b])=>[pidOf(a),b])):null}
   for(const id in v.cards){const o=S.cards[id].owner;v.cards[id].mine=o===tk;v.cards[id].ownerName=(S.players.find(p=>p.token===o)||{}).name||'?';delete v.cards[id].owner}
   v.isHost=tk===token;return v}
 function broadcast(){for(const [tk,c] of conns)try{c.send({t:'state',s:viewFor(tk)})}catch(e){}view=viewFor(token);render()}
@@ -223,6 +311,9 @@ function act(tk,d){
   else if(d.a==='place'&&c&&c.owner===tk&&S.phase==='play'&&!S.line.includes(d.id)){S.line.push(d.id)}
   else if(d.a==='unplace'&&c&&c.owner===tk&&S.phase==='play'){S.line=S.line.filter(x=>x!==d.id)}
   else if(d.a==='move'&&c&&S.phase==='play'){const i=S.line.indexOf(d.id),j=i+(d.dir<0?-1:1);if(i>=0&&j>=0&&j<S.line.length){[S.line[i],S.line[j]]=[S.line[j],S.line[i]]}}
+  else if(d.a==='say'&&S.phase==='sp'&&S.sp.order[S.sp.turn%S.sp.order.length]===tk){S.sp.cur=String(d.text||'').slice(0,80)}
+  else if(d.a==='done'&&S.phase==='sp'&&(S.sp.order[S.sp.turn%S.sp.order.length]===tk||tk===token)){nextTurn()}
+  else if(d.a==='vote'&&S.phase==='vote'&&S.sp.order.includes(tk)){const tp=S.players.find(p=>p.pid===d.pid);if(tp&&tp.token!==tk&&S.sp.order.includes(tp.token)){S.sp.votes[tk]=tp.pid;checkVotes()}}
   else if(tk===token)hostAct(d);
   else return;
   broadcast();
@@ -230,10 +321,32 @@ function act(tk,d){
 function hostAct(d){
   if(d.a==='perCard'&&S.phase==='lobby')S.perCard=Math.max(1,Math.min(3,d.v|0));
   else if(d.a==='theme'){S.theme=String(d.theme||'').slice(0,40);S.low=String(d.low||'').slice(0,12);S.high=String(d.high||'').slice(0,12)}
-  else if(d.a==='start')deal();
+  else if(d.a==='game'&&S.phase==='lobby'&&['number','shitta'].includes(d.v))S.game=d.v;
+  else if(d.a==='sec'&&S.phase==='lobby')S.st.sec=Math.max(5,Math.min(60,d.v|0));
+  else if(d.a==='turns'&&S.phase==='lobby')S.st.turns=Math.max(1,Math.min(5,d.v|0));
+  else if(d.a==='wolf'&&S.phase==='lobby')S.st.wolf=!!d.v;
+  else if(d.a==='start'){if(S.game==='shitta')startShitta();else deal()}
+  else if(d.a==='forceVote'&&S.phase==='vote')finishVote();
   else if(d.a==='reveal'&&S.phase==='play')reveal();
-  else if(d.a==='lobby'){S.phase='lobby';S.cards={};S.line=[];S.result=null}
+  else if(d.a==='lobby'){S.phase='lobby';S.cards={};S.line=[];S.result=null;S.sp=null}
 }
+// ===== 知ったかぶり：進行 =====
+function startShitta(){
+  const ps=shuffle(S.players.filter(p=>p.on).map(p=>p.token));
+  S.sp={word:genWord(),meaning:genMeaning(),wolf:S.st.wolf?pick(ps):null,order:ps,turn:0,total:ps.length*S.st.turns,endsAt:Date.now()+S.st.sec*1000,cur:'',log:[],votes:{}};
+  S.phase='sp';S.round++;skipOffline();
+}
+function curTk(){return S.sp.order[S.sp.turn%S.sp.order.length]}
+function skipOffline(){while(S.phase==='sp'&&S.sp.turn<S.sp.total&&!(S.players.find(p=>p.token===curTk())||{}).on)S.sp.turn++;if(S.sp.turn>=S.sp.total)toVote()}
+function nextTurn(){const p=S.players.find(p=>p.token===curTk());
+  S.sp.log.push({name:p?p.name:'?',text:S.sp.cur,round:Math.floor(S.sp.turn/S.sp.order.length)+1});
+  S.sp.cur='';S.sp.turn++;S.sp.endsAt=Date.now()+S.st.sec*1000;skipOffline()}
+function toVote(){S.phase='vote';S.sp.cur=''}
+function checkVotes(){const need=S.sp.order.filter(t=>(S.players.find(p=>p.token===t)||{}).on);if(need.every(t=>S.sp.votes[t]))finishVote()}
+function finishVote(){const c={};S.sp.order.forEach(t=>c[S.players.find(p=>p.token===t).pid]=0);Object.values(S.sp.votes).forEach(pid=>{if(pid in c)c[pid]++});
+  const mx=Math.max(...Object.values(c));S.sp.res={count:c,losers:mx>0?Object.keys(c).filter(k=>c[k]===mx):[]};S.phase='sres'}
+function tick(){if(S&&S.phase==='sp'&&Date.now()>=S.sp.endsAt){nextTurn();broadcast()}}
+
 function deal(){
   const ps=S.players.filter(p=>p.on);const need=ps.length*S.perCard;
   const pool=[...Array(100)].map((_,i)=>i+1);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
@@ -259,8 +372,9 @@ function send(d){d.t='act';if(isHost)act(token,d);else if(hostConn&&hostConn.ope
 let lastPhase='',lastRound=-1;
 function render(){
   const v=view;if(!v)return;
-  $('lobby').classList.toggle('hide',v.phase!=='lobby');$('play').classList.toggle('hide',v.phase==='lobby');
-  if(v.phase==='lobby')renderLobby(v);else renderPlay(v);
+  const num=v.phase==='play'||v.phase==='result',shi=['sp','vote','sres'].includes(v.phase);
+  $('lobby').classList.toggle('hide',v.phase!=='lobby');$('play').classList.toggle('hide',!num);$('shitta').classList.toggle('hide',!shi);
+  if(v.phase==='lobby')renderLobby(v);else if(num)renderPlay(v);else renderShitta(v);
   lastPhase=v.phase;lastRound=v.round;
 }
 function renderLobby(v){
@@ -271,13 +385,70 @@ function renderLobby(v){
   if(!v.isHost||document.activeElement.tagName!=='INPUT'){$('themeIn').value=v.theme;$('lowIn').value=v.low;$('highIn').value=v.high}
   const on=v.players.filter(p=>p.on).length;
   $('startBtn').classList.toggle('hide',!v.isHost);$('startBtn').disabled=on<2;
-  $('lobbyMsg').textContent=v.isHost?(on<2?'2人以上集まったら開始できます。お題が空ならランダムで決まります。':'準備OKなら開始！'):'ホストの開始を待っています…';
+  const seg=(id,items,cur,a)=>{$(id).innerHTML=items.map(([val,lab])=>`<button data-a="${a}" data-v="${val}" class="${cur===val?'on':''}" ${v.isHost?'':'disabled'}>${lab}</button>`).join('')};
+  seg('gameSeg',[['number','お題ナンバー'],['shitta','知ったかぶり']],v.game,'game');
+  seg('secSeg',[[5,'5秒'],[10,'10秒'],[15,'15秒'],[20,'20秒']],v.st.sec,'sec');
+  seg('turnSeg',[[1,'1'],[2,'2'],[3,'3'],[4,'4']],v.st.turns,'turns');
+  seg('modeSeg',[[0,'全員知らない'],[1,'1人だけ知らない']],v.st.wolf?1:0,'wolf');
+  $('modeHelp').textContent=v.st.wolf?'1人以外には言葉の「本当の意味」が見えます。知らない1人はバレないように知ったかぶり！':'誰も意味を知りません。全員アドリブで、一番それっぽく説明できなかった人が負け。';
+  $('setShi').classList.toggle('hide',v.game!=='shitta');$('setNum').classList.toggle('hide',v.game!=='number');
+  const minP=v.game==='shitta'?3:2;$('startBtn').disabled=on<minP;
+  $('lobbyMsg').textContent=v.isHost?(on<minP?minP+'人以上集まったら開始できます。':(v.game==='number'?'準備OKなら開始！お題が空ならランダムで決まります。':'準備OKなら開始！話す順番はランダムです。')):'ホストの開始を待っています…';
 }
 $('cardSeg').onclick=e=>{const b=e.target.closest('button');if(b)send({a:'perCard',v:+b.dataset.n})};
 let tTimer;const pushTheme=()=>{clearTimeout(tTimer);tTimer=setTimeout(()=>send({a:'theme',theme:$('themeIn').value,low:$('lowIn').value,high:$('highIn').value}),300)};
 ['themeIn','lowIn','highIn'].forEach(id=>$(id).addEventListener('input',pushTheme));
 $('randTheme').onclick=()=>{const t=THEMES[Math.floor(Math.random()*THEMES.length)];$('themeIn').value=t[0];$('lowIn').value=t[1];$('highIn').value=t[2];pushTheme()};
 $('startBtn').onclick=()=>send({a:'start'});
+for(const id of ['gameSeg','secSeg','turnSeg','modeSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
+
+// ===== 知ったかぶり：描画 =====
+let spEnd=0,spTotal=10000;
+function renderShitta(v){
+  const sp=v.sp,P=Object.fromEntries(v.players.map(p=>[p.pid,p]));const nm=pid=>(P[pid]||{}).name||'?';
+  $('wordShow').textContent=sp.word;
+  const done=v.phase==='sres';
+  $('meanBox').innerHTML=done?`<div class="meaning">本当の意味：${esc(sp.meaning)}</div>`:
+    (v.st.wolf?(sp.youWolf?'<div class="meaning wolf">あなたは意味を知らない側！バレないように知ったかぶりしよう</div>':(sp.meaning?`<div class="meaning">意味（知らない人が1人います）：${esc(sp.meaning)}</div>`:'')):'<div class="mute" style="text-align:center">誰も意味を知りません。それっぽく説明しよう！</div>');
+  $('spStage').classList.toggle('hide',v.phase!=='sp'&&!sp.log.length);
+  const speaking=v.phase==='sp';const cur=speaking?sp.order[sp.turn%sp.order.length]:null;const mine=cur===v.myPid;
+  $('turnInfo').textContent=speaking?`${Math.floor(sp.turn/sp.order.length)+1} / ${v.st.turns} 周目`:'説明タイム終了';
+  $('whoShow').textContent=speaking?(mine?'あなたの番！':nm(cur)+' の番'):'';
+  $('ring').classList.toggle('hide',!speaking);
+  $('sayLive').textContent=speaking&&!mine?(sp.cur||''):'';
+  $('sayIn').classList.toggle('hide',!mine);$('doneBtn').classList.toggle('hide',!(mine||(v.isHost&&speaking)));
+  $('doneBtn').textContent=mine?'説明おわり':'スキップ';
+  if(!mine)$('sayIn').value='';
+  $('orderShow').innerHTML=sp.order.map(pid=>`<li class="${pid===cur?'now':''}">${esc(nm(pid))}</li>`).join('');
+  $('logShow').innerHTML=sp.log.length?sp.log.slice().reverse().map(l=>`<li><b>${esc(l.name)}</b><span class="mute">${esc(l.round)}周目</span><br>${l.text?esc(l.text):'<span class="mute">（口頭で説明）</span>'}</li>`).join(''):'<li class="mute">まだありません</li>';
+  if(speaking){spEnd=Date.now()+sp.remain;spTotal=v.st.sec*1000}
+  // 投票
+  $('voteBox').classList.toggle('hide',v.phase!=='vote');
+  if(v.phase==='vote'){
+    $('voteInfo').textContent=sp.inGame?(sp.myVote?`${nm(sp.myVote)} に投票しました（変更OK）。投票済み ${sp.votedCount} / ${sp.order.length}`:`自分以外の1人を選んでください。投票済み ${sp.votedCount} / ${sp.order.length}`):`観戦中です。投票済み ${sp.votedCount} / ${sp.order.length}`;
+    $('vgrid').innerHTML=sp.inGame?sp.order.filter(pid=>pid!==v.myPid).map(pid=>`<button data-pid="${pid}" class="${sp.myVote===pid?'on':''}">${esc(nm(pid))}</button>`).join(''):'';
+  }
+  // 結果
+  $('shiRes').classList.toggle('hide',!done);
+  if(done){const r=sp.res,mx=Math.max(1,...Object.values(r.count));
+    const lose=r.losers.map(nm).join('、');
+    let head=r.losers.length?`<div class="big" style="font-size:clamp(28px,6vw,48px);color:var(--ng)">負け：${esc(lose)}</div>`:'<div class="big">投票なし</div>';
+    if(sp.wolf)head+=`<p style="font-weight:800">意味を知らなかったのは <span style="color:var(--ac2)">${esc(nm(sp.wolf))}</span> でした！${r.losers.includes(sp.wolf)?'見破られた！':'知ったかぶり成功！'}</p>`;
+    $('shiResHead').innerHTML=head;
+    $('tally').innerHTML=Object.entries(r.count).sort((a,b)=>b[1]-a[1]).map(([pid,c])=>`<div class="${r.losers.includes(pid)?'lose':''}"><span>${esc(nm(pid))}</span><i style="width:${Math.max(4,c/mx*100)}%"></i><span>${c}票</span></div>`).join('');
+  }
+  let h='';
+  if(v.isHost){if(v.phase==='vote')h='<button class="sub" id="forceVote">投票を締め切る</button>';else if(done)h='<button id="shiAgain">次の言葉で遊ぶ</button><button class="sub" id="lobbyBtn2">ロビーへ戻る</button>'}
+  else if(done)h='<span class="mute">ホストが次のラウンドを始めるのを待っています</span>';
+  $('shiActs').innerHTML=h;
+}
+setInterval(()=>{if(!view||view.phase!=='sp')return;const r=Math.max(0,spEnd-Date.now());
+  $('secShow').textContent=Math.ceil(r/1000);$('ring').style.setProperty('--p',Math.min(100,r/spTotal*100));$('ring').classList.toggle('hot',r<3000)},100);
+let sTimer;$('sayIn').addEventListener('input',()=>{clearTimeout(sTimer);sTimer=setTimeout(()=>send({a:'say',text:$('sayIn').value}),150)});
+$('sayIn').addEventListener('keydown',e=>{if(e.key==='Enter'){send({a:'say',text:$('sayIn').value});send({a:'done'})}});
+$('doneBtn').onclick=()=>{if(!$('sayIn').classList.contains('hide'))send({a:'say',text:$('sayIn').value});send({a:'done'})};
+$('vgrid').onclick=e=>{const b=e.target.closest('button[data-pid]');if(b)send({a:'vote',pid:b.dataset.pid})};
+$('shiActs').onclick=e=>{const id=e.target.id;if(id==='forceVote')send({a:'forceVote'});else if(id==='shiAgain')send({a:'start'});else if(id==='lobbyBtn2')send({a:'lobby'})};
 $('copyLink').onclick=async()=>{const url=location.origin+location.pathname+'?room='+myCode;
   try{await navigator.clipboard.writeText(url);$('copyMsg').textContent='コピーしました'}catch(e){$('copyMsg').textContent=url}};
 
