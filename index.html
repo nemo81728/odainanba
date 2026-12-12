@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>あそび部屋</title>
+<title>おちんちむのあそびべや</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -31,10 +31,10 @@ main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
 
 <style>
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
-.logo{font-size:clamp(28px,6vw,44px)}.logo span{color:var(--ac2)}
+.logo{font-size:clamp(24px,5.5vw,44px)}.logo span{color:var(--ac2)}
 #roomTag{font-weight:800;background:#ffffff18;border-radius:999px;padding:6px 14px}
 </style>
-<header><h1 class="logo">あそび<span>部屋</span></h1><div id="roomTag" class="hide"></div></header>
+<header><h1 class="logo">おちんちむの<span>あそびべや</span></h1><div id="roomTag" class="hide"></div></header>
 
 <!-- 入室画面 -->
 <style>
@@ -56,7 +56,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   </div>
   <form id="entryForm" class="panel">
     <h2 style="font-size:24px">あそべるゲーム</h2>
-    <p class="mute" style="margin:0"><b style="color:var(--ac2)">お題ナンバー</b>：1〜100の数字をお題に沿った「キャラや物」で表現して、みんなで小さい順に並べる協力ゲーム。<br><b style="color:var(--ac2)">知ったかぶり</b>：ランダムに作られた謎の言葉を、持ち時間内にそれっぽく説明。最後に投票して「一番わかってなさそうな人」が負け。<br><b style="color:var(--ac2)">数字当て質問</b>（2人用）：お互いの秘密の数字を、質問と予想で先に当てた方が勝ち。</p>
+    <p class="mute" style="margin:0"><b style="color:var(--ac2)">お題ナンバー</b>：1〜100の数字をお題に沿った「キャラや物」で表現して、みんなで小さい順に並べる協力ゲーム。<br><b style="color:var(--ac2)">知ったかぶり</b>：ランダムに作られた謎の言葉を、持ち時間内にそれっぽく説明。最後に投票して「一番わかってなさそうな人」が負け。<br><b style="color:var(--ac2)">数字当て質問</b>（2〜4人）：みんなの秘密の数字を質問と予想で暴き合い、当てられたら脱落。最後まで残った人が勝ち。</p>
     <label>名前<input id="nameIn" maxlength="12" placeholder="ニックネーム" required></label>
     <button type="button" id="createBtn">部屋を作る（ホスト）</button>
     <div class="row" style="flex-wrap:nowrap"><input id="codeIn" maxlength="4" placeholder="部屋コード4文字" style="text-transform:uppercase"><button type="button" id="joinBtn" class="y" style="flex:none">参加</button></div>
@@ -94,10 +94,10 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
     </div>
     <div id="setHb" class="set hide">
       <div><div class="mute">秘密の数字の桁数（同じ数字は使えません）</div><div class="seg" id="digSeg"></div></div>
-      <div class="mute">自分の番にできること：①自由な質問（相手が答える）②定番質問（自動で正直に答えが出る）③数字を予想（ヒット＆ブローが出る）。先攻が当てたら、後攻に最後の1回チャンスあり。</div>
+      <div class="mute">自分の番にできること：①自由な質問（相手が答える）②定番質問（自動で正直に答えが出る）③数字を予想（ヒット＆ブローが出る）。どれも「誰に対して行うか」を選びます。数字を当てられたら脱落、最後の1人が勝ち。2人戦では先攻が当てたら後攻にラストチャンスあり。</div>
     </div>
     <div id="setNum" class="set">
-    <div><div class="mute">1人あたりのカード枚数</div><div class="seg" id="cardSeg"></div></div>
+    <div><div class="mute">ターン数（毎ターン1人1枚ずつ新しい数字が配られ、次のターンまで次の数字は分からない）</div><div class="seg" id="cardSeg"></div></div>
     <div><div class="mute">お題</div>
       <div class="row" style="flex-wrap:nowrap"><input id="themeIn" maxlength="40" placeholder="例：ドラゴンボールのキャラの強さ"><button class="sub" id="randTheme" style="flex:none">ランダム</button></div>
       <div class="mute" style="margin-top:4px">1 = <input id="lowIn" maxlength="12" style="width:9em;min-height:34px;display:inline-block" placeholder="弱い"> ／ 100 = <input id="highIn" maxlength="12" style="width:9em;min-height:34px;display:inline-block" placeholder="強い"></div>
@@ -143,7 +143,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 .others{margin-top:18px}
 </style>
 <section id="play" class="hide">
-  <div class="theme"><div class="lbl">今回のお題</div><h2 id="themeShow"></h2></div>
+  <div class="theme"><div class="lbl">今回のお題　<span id="turnTag" style="color:var(--ac2)"></span></div><h2 id="themeShow"></h2></div>
   <div class="scale"><span>1 = <b id="lowShow"></b></span><span>100 = <b id="highShow"></b></span></div>
   <div class="bar"></div>
   <div id="resultBanner"></div>
@@ -217,7 +217,11 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 <!-- 数字当て質問 -->
 <style>
 #hb{display:grid;gap:18px}
-.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;text-align:center}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;text-align:center}
+.vs .pl.dead{opacity:.55}.vs .pl.dead .sec{text-decoration:line-through;color:var(--ng)}
+.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.boards .panel h2{font-size:18px;display:flex;justify-content:space-between;gap:8px}
+.memo{margin-top:8px}
 .vs .pl{background:#ffffff12;border-radius:18px;padding:14px;border:3px solid transparent}
 .vs .pl.turn{border-color:var(--ac2)}
 .vs .nm{font-weight:800}
@@ -230,8 +234,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 .ansBox{background:var(--card);color:var(--cink);border-radius:16px;padding:16px;display:grid;gap:10px}
 .ansBox .q{font-size:20px;font-weight:800;overflow-wrap:anywhere}
 .ansBox input{background:#f2eeff;color:var(--cink);border-color:#d9d0ff}
-.memo{display:flex;gap:6px;flex-wrap:wrap}
-.memo button{width:46px;min-height:46px;padding:0;background:#ffffff1f;color:var(--ink);font-family:"Dela Gothic One";font-weight:400;font-size:20px}
+.memo{display:flex;gap:4px;flex-wrap:wrap}
+.memo button{width:40px;min-height:46px;padding:0;background:#ffffff1f;color:var(--ink);font-family:"Dela Gothic One";font-weight:400;font-size:20px}
 .memo button.x{background:#00000055;color:#ffffff44;text-decoration:line-through}
 .memo button.o{background:var(--ok);color:var(--cink)}
 .logs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
@@ -256,6 +260,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
     <div class="row" style="flex-wrap:nowrap"><input id="ansIn" maxlength="40" placeholder="ひとこと答える（例：2個ある）"><button id="ansBtn" class="y" style="flex:none">送る</button></div>
   </div>
   <div class="panel hbAct hide" id="hbTurn">
+    <div id="tgtBox"><div class="mute">誰に対して？</div><div class="seg" id="tgtSeg"></div></div>
     <div class="tabs" id="hbTabs"><button data-t="guess" class="on">予想する</button><button data-t="free">自由に質問</button><button data-t="auto">定番質問</button></div>
     <div id="tGuess" class="row" style="flex-wrap:nowrap"><input id="gIn" inputmode="numeric" maxlength="4" placeholder="相手の数字を予想"><button id="gBtn" style="flex:none">予想！</button></div>
     <div id="tFree" class="row hide" style="flex-wrap:nowrap"><input id="fIn" maxlength="60" placeholder="例：誕生日に関係ある数字？"><button id="fBtn" style="flex:none">質問</button></div>
@@ -265,11 +270,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
       <button id="aBtn">この質問をする（答えは自動）</button>
     </div>
   </div>
-  <div class="panel"><div class="mute">メモ：相手の数字に「ない」と思う数字をタップ（1回=ない、2回=ある、3回=戻す）。メモはあなたの画面だけ。</div><div class="memo" id="memo" style="margin-top:8px"></div></div>
-  <div class="logs">
-    <div class="panel"><h2 style="font-size:18px">あなたの調査</h2><ul class="hl" id="myLog"></ul></div>
-    <div class="panel"><h2 style="font-size:18px">相手の調査</h2><ul class="hl" id="opLog"></ul></div>
-  </div>
+  <div class="mute" style="text-align:center">下のメモ（0〜9）はあなたの画面だけ：1回タップ=ない、2回=ある、3回=戻す</div>
+  <div class="boards" id="boards"></div>
   <div class="actions" id="hbActs"></div>
 </section>
 
@@ -298,7 +300,7 @@ const qs=new URLSearchParams(location.search);if(qs.get('room'))$('codeIn').valu
 let peer=null,isHost=false,hostConn=null,myCode='',view=null;
 // ===== ホスト側の状態 =====
 let S=null;const conns=new Map(); // token -> conn
-function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3},sp:null,hb:null}}
+function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3},sp:null,hb:null}}
 let pidN=0;const addPlayer=(tk,name)=>S.players.push({token:tk,pid:'p'+(pidN++),name,on:true});
 // ===== 知ったかぶり：言葉と意味のランダム生成 =====
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -352,6 +354,7 @@ function onClientConn(c){
   c.on('close',()=>{if(c._tk&&conns.get(c._tk)===c){conns.delete(c._tk);const p=S.players.find(p=>p.token===c._tk);if(p)p.on=false;if(S.phase==='vote')checkVotes();broadcast()}});
 }
 function viewFor(tk){const v=JSON.parse(JSON.stringify(S));
+  if(v.phase==='play')for(const id in v.cards)if(v.cards[id].turn>S.turnNo)delete v.cards[id];
   if(v.phase!=='result')for(const id in v.cards)if(v.cards[id].owner!==tk)v.cards[id].value=null;
   const pidOf=t=>(S.players.find(p=>p.token===t)||{}).pid;
   v.players.forEach(p=>{p.me=p.token===tk;p.host=p.token===S.players[0].token;delete p.token});
@@ -366,9 +369,10 @@ function viewFor(tk){const v=JSON.parse(JSON.stringify(S));
   for(const id in v.cards){const o=S.cards[id].owner;v.cards[id].mine=o===tk;v.cards[id].ownerName=(S.players.find(p=>p.token===o)||{}).name||'?';delete v.cards[id].owner}
   if(v.hb){const h=S.hb,done=v.phase==='hbend';
     v.hb={pl:h.pl.map(pidOf),me:h.pl.indexOf(tk),turn:h.turn,winner:h.winner?pidOf(h.winner):null,draw:h.draw,lastChance:h.last!==null&&!done,
-      ready:h.pl.map(t=>!!h.secret[t]),secret:h.pl.map(t=>(t===tk||done)?(h.secret[t]||''):null),
+      alive:h.pl.map(t=>h.alive[t]),rank:h.pl.map(t=>{const o=h.out.indexOf(t);return o<0?null:h.pl.length-o}),on:h.pl.map(hbOn),
+      ready:h.pl.map(t=>!!h.secret[t]),secret:h.pl.map(t=>(t===tk||done||!h.alive[t])?(h.secret[t]||''):null),
       pending:h.pending?{by:pidOf(h.pending.by),to:pidOf(h.pending.to),q:h.pending.q}:null,
-      log:h.log.map(l=>({by:pidOf(l.by),kind:l.kind,q:l.q,a:l.a}))}}
+      log:h.log.map(l=>({by:pidOf(l.by),to:pidOf(l.to),kind:l.kind,q:l.q,a:l.a}))}}
   v.isHost=tk===token;return v}
 function broadcast(){for(const [tk,c] of conns)try{c.send({t:'state',s:viewFor(tk)})}catch(e){}view=viewFor(token);render()}
 
@@ -376,7 +380,8 @@ function broadcast(){for(const [tk,c] of conns)try{c.send({t:'state',s:viewFor(t
 function act(tk,d){
   const c=S.cards[d.id];
   if(d.a==='word'&&c&&c.owner===tk&&S.phase==='play'){c.word=String(d.word||'').slice(0,24)}
-  else if(d.a==='place'&&c&&c.owner===tk&&S.phase==='play'&&!S.line.includes(d.id)){S.line.push(d.id)}
+  else if(d.a==='place'&&c&&c.owner===tk&&S.phase==='play'&&c.turn<=S.turnNo&&!S.line.includes(d.id)){S.line.push(d.id);
+    const cur=Object.keys(S.cards).filter(id=>S.cards[id].turn<=S.turnNo);if(S.turnNo<S.perCard&&cur.every(id=>S.line.includes(id)))S.turnNo++}
   else if(d.a==='unplace'&&c&&c.owner===tk&&S.phase==='play'){S.line=S.line.filter(x=>x!==d.id)}
   else if(d.a==='move'&&c&&S.phase==='play'){const i=S.line.indexOf(d.id),j=i+(d.dir<0?-1:1);if(i>=0&&j>=0&&j<S.line.length){[S.line[i],S.line[j]]=[S.line[j],S.line[i]]}}
   else if(d.a==='say'&&S.phase==='sp'&&S.sp.order[S.sp.turn%S.sp.order.length]===tk){S.sp.cur=String(d.text||'').slice(0,80)}
@@ -388,7 +393,7 @@ function act(tk,d){
   broadcast();
 }
 function hostAct(d){
-  if(d.a==='perCard'&&S.phase==='lobby')S.perCard=Math.max(1,Math.min(3,d.v|0));
+  if(d.a==='perCard'&&S.phase==='lobby')S.perCard=Math.max(1,Math.min(5,d.v|0));
   else if(d.a==='theme'){S.theme=String(d.theme||'').slice(0,40);S.low=String(d.low||'').slice(0,12);S.high=String(d.high||'').slice(0,12)}
   else if(d.a==='game'&&S.phase==='lobby'&&['number','shitta','hb'].includes(d.v))S.game=d.v;
   else if(d.a==='digits'&&S.phase==='lobby')S.st.digits=d.v===4?4:3;
@@ -397,6 +402,7 @@ function hostAct(d){
   else if(d.a==='wolf'&&S.phase==='lobby')S.st.wolf=!!d.v;
   else if(d.a==='start'){if(S.game==='shitta')startShitta();else if(S.game==='hb')startHb();else deal()}
   else if(d.a==='forceVote'&&S.phase==='vote')finishVote();
+  else if(d.a==='hbSkip')hbSkip();
   else if(d.a==='reveal'&&S.phase==='play')reveal();
   else if(d.a==='lobby'){S.phase='lobby';S.cards={};S.line=[];S.result=null;S.sp=null;S.hb=null}
 }
@@ -410,30 +416,38 @@ const AUTO={
  sum:{q:p=>`全部の数字の合計は${p}以上？`,params:()=>[...Array(31)].map((_,i)=>String(i+3)),a:(s,p)=>[...s].reduce((x,d)=>x+ +d,0)>=+p?'はい':'いいえ'}
 };
 const validNum=(x,n)=>new RegExp('^\\d{'+n+'}$').test(x)&&new Set(x).size===n;
-function startHb(){const ps=S.players.filter(p=>p.on).slice(0,2).map(p=>p.token);if(Math.random()<.5)ps.reverse();
-  S.hb={pl:ps,secret:{},turn:0,count:[0,0],log:[],pending:null,last:null,winner:null,draw:false,msg:''};S.phase='hbset';S.round++}
-function hbOpp(tk){return S.hb.pl[0]===tk?S.hb.pl[1]:S.hb.pl[0]}
-function hbEndTurn(){const h=S.hb,i=h.turn;h.count[i]++;
-  if(h.last!==null){ // 後攻のラストチャンスが終わった
-    if(h.winner===null){h.winner=h.last}S.phase='hbend';return}
-  h.turn=1-i}
+function startHb(){const ps=shuffle(S.players.filter(p=>p.on).slice(0,4).map(p=>p.token));
+  S.hb={pl:ps,secret:{},alive:Object.fromEntries(ps.map(t=>[t,true])),out:[],turn:0,count:ps.map(()=>0),log:[],pending:null,last:null,winner:null,draw:false};S.phase='hbset';S.round++}
+const hbOn=t=>(S.players.find(p=>p.token===t)||{}).on;
+const aliveTk=()=>S.hb.pl.filter(t=>S.hb.alive[t]);
+function hbNext(){const h=S.hb,n=h.pl.length;let i=h.turn;
+  for(let k=0;k<n;k++){i=(i+1)%n;const t=h.pl[i];if(h.alive[t]&&hbOn(t)){h.turn=i;return}}
+  for(let k=0;k<n;k++){i=(i+1)%n;if(h.alive[h.pl[i]]){h.turn=i;return}}}
+function hbFinish(){S.phase='hbend'}
+function hbEndTurn(){const h=S.hb;h.count[h.turn]++;
+  if(h.last!==null){if(h.winner===null)h.winner=h.last;hbFinish();return}
+  hbNext()}
 function hbAct(tk,d){const h=S.hb;if(!h||!h.pl.includes(tk))return false;const me=h.pl.indexOf(tk),n=S.st.digits;
   if(d.a==='secret'&&S.phase==='hbset'){const x=String(d.v||'');if(!validNum(x,n))return false;h.secret[tk]=x;if(h.pl.every(t=>h.secret[t]))S.phase='hb';return true}
   if(S.phase!=='hb')return false;
-  if(d.a==='answer'&&h.pending&&h.pending.to===tk){h.log.push({by:h.pending.by,kind:'free',q:h.pending.q,a:String(d.v||'').slice(0,40)||'（無回答）'});h.pending=null;hbEndTurn();return true}
-  if(h.turn!==me||h.pending)return false;
-  const sec=h.secret[hbOpp(tk)];
-  if(d.a==='ask'){const q=String(d.v||'').trim().slice(0,60);if(!q)return false;h.pending={by:tk,to:hbOpp(tk),q};return true}
-  if(d.a==='auto'){const A=AUTO[d.k];if(!A||!A.params(n).includes(String(d.p??'')))return false;h.log.push({by:tk,kind:'auto',q:A.q(d.p),a:A.a(sec,d.p)});hbEndTurn();return true}
+  if(d.a==='answer'&&h.pending&&h.pending.to===tk){h.log.push({by:h.pending.by,to:tk,kind:'free',q:h.pending.q,a:String(d.v||'').slice(0,40)||'（無回答）'});h.pending=null;hbEndTurn();return true}
+  if(h.turn!==me||h.pending||!h.alive[tk])return false;
+  const tp=S.players.find(p=>p.pid===d.to);const to=tp&&tp.token;
+  if(!to||to===tk||!h.alive[to])return false;
+  const sec=h.secret[to];
+  if(d.a==='ask'){const q=String(d.v||'').trim().slice(0,60);if(!q)return false;h.pending={by:tk,to,q};return true}
+  if(d.a==='auto'){const A=AUTO[d.k];if(!A||!A.params(n).includes(String(d.p??'')))return false;h.log.push({by:tk,to,kind:'auto',q:A.q(d.p),a:A.a(sec,d.p)});hbEndTurn();return true}
   if(d.a==='guess'){const x=String(d.v||'');if(!validNum(x,n))return false;
     let hit=0,blow=0;[...x].forEach((c,i)=>{if(sec[i]===c)hit++;else if(sec.includes(c))blow++});
-    h.log.push({by:tk,kind:'guess',q:x,a:hit===n?'正解！':`${hit}ヒット ${blow}ブロー`});
-    if(hit===n){
-      if(h.last!==null){h.draw=true;h.winner=null;h.count[me]++;S.phase='hbend';return true}
-      if(me===0){h.last=tk;h.turn=1;h.count[0]++;return true} // 後攻にラストチャンス
-      h.winner=tk;h.count[me]++;S.phase='hbend';return true}
+    h.log.push({by:tk,to,kind:'guess',q:x,a:hit===n?'正解！ 脱落させた':`${hit}ヒット ${blow}ブロー`});
+    if(hit!==n){hbEndTurn();return true}
+    if(h.last!==null){h.draw=true;h.winner=null;h.count[me]++;hbFinish();return true} // 2人戦：ラストチャンス成功
+    h.alive[to]=false;h.out.push(to);
+    if(h.pl.length===2&&me===0){h.last=tk;h.turn=1;h.count[0]++;h.alive[to]=true;h.out.pop();return true} // 後攻にラストチャンス
+    if(aliveTk().length===1){h.winner=tk;h.count[me]++;hbFinish();return true}
     hbEndTurn();return true}
   return false}
+function hbSkip(){const h=S.hb;if(!h||S.phase!=='hb')return;h.pending=null;if(h.last!==null){hbEndTurn();return}hbNext()}
 
 // ===== 知ったかぶり：進行 =====
 function startShitta(){
@@ -456,7 +470,7 @@ function deal(){
   const ps=S.players.filter(p=>p.on);const need=ps.length*S.perCard;
   const pool=[...Array(100)].map((_,i)=>i+1);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   S.cards={};S.line=[];S.result=null;S.round++;let k=0;
-  ps.forEach(p=>{for(let n=0;n<S.perCard;n++){const id='c'+S.round+'_'+k;S.cards[id]={owner:p.token,value:pool[k++],word:''}}});
+  ps.forEach(p=>{for(let n=0;n<S.perCard;n++){const id='c'+S.round+'_'+k;S.cards[id]={owner:p.token,value:pool[k++],word:'',turn:n+1}}});S.turnNo=1;
   if(!S.theme){const t=THEMES[Math.floor(Math.random()*THEMES.length)];S.theme=t[0];S.low=t[1];S.high=t[2]}
   S.phase='play';
 }
@@ -486,7 +500,7 @@ function render(){
 function renderLobby(v){
   $('codeShow').textContent=myCode;
   $('plist').innerHTML=v.players.map(p=>`<li><span>${esc(p.name)}${p.me?'（あなた）':''}</span><span>${p.host?'<span class="tag">ホスト</span> ':''}${p.on?'':'<span class="tag off">切断中</span>'}</span></li>`).join('');
-  $('cardSeg').innerHTML=[1,2,3].map(n=>`<button data-n="${n}" class="${v.perCard===n?'on':''}" ${v.isHost?'':'disabled'}>${n}枚</button>`).join('');
+  $('cardSeg').innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${v.perCard===n?'on':''}" ${v.isHost?'':'disabled'}>${n}</button>`).join('');
   for(const id of ['themeIn','lowIn','highIn','randTheme'])$(id).disabled=!v.isHost;
   if(!v.isHost||document.activeElement.tagName!=='INPUT'){$('themeIn').value=v.theme;$('lowIn').value=v.low;$('highIn').value=v.high}
   const on=v.players.filter(p=>p.on).length;
@@ -500,7 +514,7 @@ function renderLobby(v){
   $('modeHelp').textContent=v.st.wolf?'1人以外には言葉の「本当の意味」が見えます。知らない1人はバレないように知ったかぶり！':'誰も意味を知りません。全員アドリブで、一番それっぽく説明できなかった人が負け。';
   $('setShi').classList.toggle('hide',v.game!=='shitta');$('setNum').classList.toggle('hide',v.game!=='number');
   const minP=v.game==='shitta'?3:2;$('startBtn').disabled=on<minP;
-  if(v.game==='hb'&&on>2){$('lobbyMsg').textContent=(v.isHost?'':'')+'数字当て質問は2人用です。先に入った2人（ホスト＋最初の参加者）が対戦し、他の人は観戦になります。';}
+  if(v.game==='hb'&&on>4){$('lobbyMsg').textContent='数字当て質問は最大4人です。先に入った4人が対戦し、他の人は観戦になります。';}
   else $('lobbyMsg').textContent=v.isHost?(on<minP?minP+'人以上集まったら開始できます。':(v.game==='number'?'準備OKなら開始！お題が空ならランダムで決まります。':'準備OKなら開始！話す順番はランダムです。')):'ホストの開始を待っています…';
 }
 $('cardSeg').onclick=e=>{const b=e.target.closest('button');if(b)send({a:'perCard',v:+b.dataset.n})};
@@ -511,49 +525,52 @@ $('startBtn').onclick=()=>send({a:'start'});
 for(const id of ['gameSeg','secSeg','turnSeg','modeSeg','digSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
 
 // ===== 数字当て質問：描画 =====
-let memo={},memoRound=-1,hbTab='guess';
+let memo={},memoRound=-1,hbTab='guess',hbTgt=null;
 function renderHb(v){const h=v.hb,P=Object.fromEntries(v.players.map(p=>[p.pid,p]));const nm=pid=>(P[pid]||{}).name||'?';const n=v.st.digits;
-  const me=h.me,play=me>=0,done=v.phase==='hbend';
-  if(memoRound!==v.round){memo={};memoRound=v.round;$('secIn').value='';$('gIn').value='';if($('aType').options.length)fillParam()}
-  const box=i=>{const pid=h.pl[i],s=h.secret[i];const lab=i===me?'あなた':nm(pid);
-    const st=v.phase==='hbset'?(h.ready[i]?'決定済み':'考え中…'):(i===0?'先攻':'後攻');
-    return `<div class="pl ${v.phase==='hb'&&h.turn===i?'turn':''}"><div class="nm">${esc(lab)}</div><div class="sec ${s?'':'hid'}">${s?esc(s):'?'.repeat(n)}</div><div class="mute">${st}</div></div>`};
-  const order=me===1?[1,0]:[0,1];
-  $('vs').innerHTML=box(order[0])+'<div class="mid">VS</div>'+box(order[1]);
+  const me=h.me,play=me>=0,done=v.phase==='hbend';const lab=i=>i===me?'あなた':nm(h.pl[i]);
+  if(memoRound!==v.round){memo={};memoRound=v.round;hbTgt=null;$('secIn').value='';$('gIn').value='';if($('aType').options.length)fillParam()}
+  const box=i=>{const s=h.secret[i];
+    let st=v.phase==='hbset'?(h.ready[i]?'決定済み':'考え中…'):(h.alive[i]?'生存':`脱落（${h.rank[i]}位）`);
+    if(done&&h.alive[i])st=h.draw?'引き分け':(h.winner===h.pl[i]?'優勝！':'負け');
+    if(!h.on[i])st+='・切断中';
+    return `<div class="pl ${v.phase==='hb'&&h.turn===i?'turn':''} ${h.alive[i]||done&&!h.rank[i]?'':'dead'}"><div class="nm">${esc(lab(i))}</div><div class="sec ${s?'':'hid'}">${s?esc(s):'?'.repeat(n)}</div><div class="mute">${esc(st)}</div></div>`};
+  const idx=h.pl.map((_,i)=>i);if(me>0)idx.unshift(...idx.splice(me,1));
+  $('vs').innerHTML=idx.map(box).join('');
   // メッセージ
   let msg='';
-  if(v.phase==='hbset')msg=play?(h.ready[me]?'相手が数字を決めるのを待っています…':''):'2人が数字を決めています（観戦中）';
-  else if(v.phase==='hb'){const t=h.pl[h.turn];
-    if(h.pending)msg=h.pending.to===v.myPid?'質問に答えてください':`${nm(h.pending.to)} の回答待ち…`;
-    else msg=(h.lastChance?'ラストチャンス！ ':'')+(h.turn===me?'あなたの番：1つ行動しよう':`${nm(t)} の番`);
-    if(h.lastChance&&h.turn===me)msg='相手が正解しました！ あなたのラストチャンス。当てれば引き分け！'}
-  else if(done)msg=h.draw?'引き分け！ 2人とも正解':(h.winner===v.myPid?'あなたの勝ち！':`${nm(h.winner)} の勝ち！`);
+  if(v.phase==='hbset')msg=play?(h.ready[me]?'みんなが数字を決めるのを待っています…':''):'みんなが数字を決めています（観戦中）';
+  else if(v.phase==='hb'){
+    if(h.pending)msg=h.pending.to===v.myPid?`${nm(h.pending.by)} からの質問に答えてください`:`${nm(h.pending.by)} → ${nm(h.pending.to)} に質問中（回答待ち）`;
+    else if(h.lastChance)msg=h.turn===me?'相手が正解しました！ あなたのラストチャンス。当てれば引き分け！':`ラストチャンス：${lab(h.turn)} の番`;
+    else msg=h.turn===me?'あなたの番：相手を選んで1つ行動しよう':(play&&!h.alive[me]?`脱落しました（観戦中）・${nm(h.pl[h.turn])} の番`:`${nm(h.pl[h.turn])} の番`)}
+  else if(done)msg=h.draw?'引き分け！':(h.winner===v.myPid?'あなたの優勝！':`${nm(h.winner)} の優勝！`);
   $('hbMsg').textContent=msg;$('hbMsg').style.color=done?'var(--ac2)':'';
-  // 秘密決め
   $('hbSet').classList.toggle('hide',!(v.phase==='hbset'&&play&&!h.ready[me]));
   $('secHelp').textContent=`${n}桁・同じ数字は使えません（0から始まってもOK）`;$('secIn').maxLength=n;$('gIn').maxLength=n;
-  // 回答
   const ans=v.phase==='hb'&&h.pending&&h.pending.to===v.myPid;
-  $('ansBox').classList.toggle('hide',!ans);if(ans)$('ansQ').textContent='「'+h.pending.q+'」';
+  $('ansBox').classList.toggle('hide',!ans);if(ans)$('ansQ').textContent=`${nm(h.pending.by)}：「${h.pending.q}」`;
   // 自分の番
-  const myTurn=v.phase==='hb'&&play&&h.turn===me&&!h.pending;
+  const myTurn=v.phase==='hb'&&play&&h.turn===me&&!h.pending&&h.alive[me];
   $('hbTurn').classList.toggle('hide',!myTurn);
+  const tg=h.pl.filter((pid,i)=>i!==me&&h.alive[i]);
+  if(!tg.includes(hbTgt))hbTgt=tg[0]||null;
+  $('tgtBox').classList.toggle('hide',tg.length<2);
+  $('tgtSeg').innerHTML=tg.map(pid=>`<button data-tg="${pid}" class="${pid===hbTgt?'on':''}">${esc(nm(pid))}</button>`).join('');
+  const tn=hbTgt?nm(hbTgt):'';$('gBtn').textContent=tg.length>1?`${tn}を予想！`:'予想！';$('gIn').placeholder=tn+' の数字を予想';
   for(const [t,id] of [['guess','tGuess'],['free','tFree'],['auto','tAuto']])$(id).classList.toggle('hide',hbTab!==t);
   $('hbTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===hbTab));
   if(!$('aType').options.length){$('aType').innerHTML=Object.entries(AUTO).map(([k,A])=>`<option value="${k}">${esc(A.q('◯'))}</option>`).join('');fillParam()}
-  // メモ
-  $('memo').innerHTML=[...'0123456789'].map(d=>`<button data-d="${d}" class="${memo[d]||''}">${d}</button>`).join('');
-  // ログ
-  const li=l=>`<li class="${l.kind==='guess'?'g':''}">${l.kind==='guess'?'予想：'+esc(l.q):(l.kind==='auto'?'定番：':'質問：')+(l.kind==='guess'?'':esc(l.q))}<span class="a">→ ${esc(l.a)}</span></li>`;
-  const mine=play?h.pl[me]:h.pl[0],opp=play?h.pl[1-me]:h.pl[1];
-  const pend=h.pending?`<li>質問：${esc(h.pending.q)}<span class="a mute">→ 回答待ち…</span></li>`:'';
-  $('myLog').innerHTML=(h.pending&&h.pending.by===mine?pend:'')+(h.log.filter(l=>l.by===mine).reverse().map(li).join('')||(h.pending&&h.pending.by===mine?'':'<li class="mute">まだありません</li>'));
-  $('opLog').innerHTML=(h.pending&&h.pending.by===opp?pend:'')+(h.log.filter(l=>l.by===opp).reverse().map(li).join('')||(h.pending&&h.pending.by===opp?'':'<li class="mute">まだありません</li>'));
-  if(!play){$('myLog').previousElementSibling.textContent=nm(mine)+' の調査';$('opLog').previousElementSibling.textContent=nm(opp)+' の調査'}
-  else{$('myLog').previousElementSibling.textContent='あなたの調査';$('opLog').previousElementSibling.textContent='相手の調査'}
+  // プレイヤーごとの調査ボード
+  const li=l=>`<li class="${l.kind==='guess'?'g':''}"><span class="mute">${esc(l.by===v.myPid?'あなた':nm(l.by))}</span>　${l.kind==='guess'?'予想：'+esc(l.q):(l.kind==='auto'?'定番：':'質問：')+(l.kind==='guess'?'':esc(l.q))}<span class="a">→ ${esc(l.a)}</span></li>`;
+  $('boards').innerHTML=idx.map(i=>{const pid=h.pl[i],own=i===me;
+    const pend=h.pending&&h.pending.to===pid?`<li><span class="mute">${esc(nm(h.pending.by))}</span>　質問：${esc(h.pending.q)}<span class="a mute">→ 回答待ち…</span></li>`:'';
+    const logs=h.log.filter(l=>l.to===pid).reverse().map(li).join('');
+    const m=memo[pid]||{};
+    const memoRow=own||done?'':`<div class="memo">${[...'0123456789'].map(d=>`<button data-mp="${pid}" data-d="${d}" class="${m[d]||''}">${d}</button>`).join('')}</div>`;
+    return `<div class="panel"><h2><span>${own?'あなたの数字への調査':esc(nm(pid))+' の数字への調査'}</span><span class="mute">${h.alive[i]?'':'脱落'}</span></h2>${memoRow}<ul class="hl">${pend+logs||'<li class="mute">まだありません</li>'}</ul></div>`}).join('');
   let a='';if(v.isHost&&done)a='<button id="hbAgain">もう一戦</button><button class="sub" id="lobbyBtn3">ロビーへ戻る</button>';
   else if(done)a='<span class="mute">ホストの操作を待っています</span>';
-  else if(v.isHost)a='<button class="sub" id="lobbyBtn3">中断してロビーへ</button>';
+  else if(v.isHost)a=(v.phase==='hb'?'<button class="sub" id="hbSkipBtn">今の手番をスキップ</button>':'')+'<button class="sub" id="lobbyBtn3">中断してロビーへ</button>';
   $('hbActs').innerHTML=a;
 }
 function fillParam(){const k=$('aType').value,ps=AUTO[k].params((view&&view.st.digits)||3);
@@ -562,14 +579,15 @@ function fillParam(){const k=$('aType').value,ps=AUTO[k].params((view&&view.st.d
 $('aType').onchange=fillParam;
 $('hbTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;hbTab=b.dataset.t;render()};
 $('secBtn').onclick=()=>{const x=$('secIn').value.trim(),n=view.st.digits;if(!validNum(x,n)){$('secHelp').textContent=`${n}桁で、同じ数字を使わずに入力してください`;return}send({a:'secret',v:x})};
-$('gBtn').onclick=()=>{const x=$('gIn').value.trim(),n=view.st.digits;if(!validNum(x,n)){$('hbMsg').textContent=`${n}桁・数字の重複なしで予想してください`;return}send({a:'guess',v:x});$('gIn').value=''};
-$('fBtn').onclick=()=>{const q=$('fIn').value.trim();if(q){send({a:'ask',v:q});$('fIn').value=''}};
-$('aBtn').onclick=()=>{send({a:'auto',k:$('aType').value,p:$('aParam').value})};
+$('gBtn').onclick=()=>{const x=$('gIn').value.trim(),n=view.st.digits;if(!validNum(x,n)){$('hbMsg').textContent=`${n}桁・数字の重複なしで予想してください`;return}send({a:'guess',v:x,to:hbTgt});$('gIn').value=''};
+$('fBtn').onclick=()=>{const q=$('fIn').value.trim();if(q){send({a:'ask',v:q,to:hbTgt});$('fIn').value=''}};
+$('aBtn').onclick=()=>{send({a:'auto',k:$('aType').value,p:$('aParam').value,to:hbTgt})};
+$('tgtSeg').onclick=e=>{const b=e.target.closest('button[data-tg]');if(b){hbTgt=b.dataset.tg;render()}};
 $('ansBox').onclick=e=>{const b=e.target.closest('button[data-ans]');if(b)send({a:'answer',v:b.dataset.ans})};
 $('ansBtn').onclick=()=>{const t=$('ansIn').value.trim();if(t){send({a:'answer',v:t});$('ansIn').value=''}};
 for(const [i,b] of [['secIn','secBtn'],['gIn','gBtn'],['fIn','fBtn'],['ansIn','ansBtn']])$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$(b).click()});
-$('memo').onclick=e=>{const b=e.target.closest('button[data-d]');if(!b)return;const d=b.dataset.d;memo[d]=memo[d]==='x'?'o':memo[d]==='o'?'':'x';render()};
-$('hbActs').onclick=e=>{const id=e.target.id;if(id==='hbAgain')send({a:'start'});else if(id==='lobbyBtn3')send({a:'lobby'})};
+$('boards').onclick=e=>{const b=e.target.closest('button[data-mp]');if(!b)return;const m=memo[b.dataset.mp]=memo[b.dataset.mp]||{},d=b.dataset.d;m[d]=m[d]==='x'?'o':m[d]==='o'?'':'x';render()};
+$('hbActs').onclick=e=>{const id=e.target.id;if(id==='hbSkipBtn')send({a:'hbSkip'});else if(id==='hbAgain')send({a:'start'});else if(id==='lobbyBtn3')send({a:'lobby'})};
 
 // ===== 知ったかぶり：描画 =====
 let spEnd=0,spTotal=10000;
@@ -628,7 +646,7 @@ function cardHTML(id,c,v,res,idx,len){
   return `<div class="${cls.join(' ')}" style="${res?`animation-delay:${idx*.25}s`:''}"><div class="own">${esc(c.ownerName)}${c.mine?'（あなた）':''}</div><div class="num ${show?'':'q'}">${show?esc(c.value):'?'}</div><div class="w">${esc(c.word)||'<span style="color:#aaa">（未入力）</span>'}</div>${ctl}</div>`;
 }
 function renderPlay(v){
-  $('themeShow').textContent=v.theme;$('lowShow').textContent=v.low||'小';$('highShow').textContent=v.high||'大';
+  $('themeShow').textContent=v.theme;$('turnTag').textContent=v.phase==='play'?`ターン ${v.turnNo} / ${v.perCard}`:'';$('lowShow').textContent=v.low||'小';$('highShow').textContent=v.high||'大';
   const res=v.phase==='result'?v.result:null;
   $('line').innerHTML=v.line.length?v.line.map((id,i)=>cardHTML(id,v.cards[id],v,res,i,v.line.length)).join(''):'<div class="empty">手札から「列に出す」でカードを置こう</div>';
   // 手札
@@ -644,12 +662,13 @@ function renderPlay(v){
   // 情報
   const total=Object.keys(v.cards).length,placed=v.line.length;
   const notMine=v.players.filter(p=>p.on).length;
-  $('waitInfo').textContent=v.phase==='play'?`列に出たカード ${placed} / ${total} 枚。相談して並べ替えたら、ホストが「オープン！」で答え合わせ。`:'答え合わせ完了！';
+  const lastT=v.turnNo>=v.perCard;
+  $('waitInfo').textContent=v.phase==='play'?`ターン ${v.turnNo} / ${v.perCard}　｜　列に出たカード ${placed} / ${total} 枚。`+(lastT?'最終ターン！並べ替えが決まったら、ホストが「オープン！」で答え合わせ。':'全員がこのターンのカードを列に出すと、次のターンの数字が配られます。並べ替えはいつでもOK。'):'答え合わせ完了！';
   // 結果
   $('resultBanner').innerHTML=res?(res.perfect?'<div class="big" style="color:var(--ok)">パーフェクト！</div>':`<div class="big" style="color:var(--ng)">ミス ${esc(res.miss)} 枚</div><div class="mute">赤枠のカードが順番を崩しています</div>`):'';
   // ホスト操作
   let h='';
-  if(v.isHost){if(v.phase==='play')h=`<button id="revealBtn" ${placed<total?'disabled':''}>オープン！</button>${placed<total?'<span class="mute" style="align-self:center">全カードが列に出たら押せます</span>':''}`;
+  if(v.isHost){if(v.phase==='play'){const ok=lastT&&placed>=total;h=`<button id="revealBtn" ${ok?'':'disabled'}>オープン！</button>${ok?'':'<span class="mute" style="align-self:center">最終ターンで全カードが列に出たら押せます</span>'}`}
     else h=`<button id="againBtn">同じメンバーで次のお題</button><button class="sub" id="lobbyBtn">ロビーへ戻る</button>`}
   else if(v.phase==='result')h='<span class="mute">ホストが次のラウンドを始めるのを待っています</span>';
   $('hostActs').innerHTML=h;
