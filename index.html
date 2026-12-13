@@ -91,6 +91,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
       <div><div class="mute">1人の持ち時間</div><div class="seg" id="secSeg"></div></div>
       <div><div class="mute">ターン数（全員が何周するか）</div><div class="seg" id="turnSeg"></div></div>
       <div><div class="mute">モード</div><div class="seg" id="modeSeg"></div><div class="mute" id="modeHelp" style="margin-top:4px"></div></div>
+      <div><div class="mute">決着のつけ方</div><div class="seg" id="judgeSeg"></div><div class="mute" id="judgeHelp" style="margin-top:4px"></div></div>
     </div>
     <div id="setWw" class="set hide">
       <div><div class="mute">話し合いの時間</div><div class="seg" id="wwSeg"></div></div>
@@ -173,7 +174,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 .meaning.wolf{background:var(--ng);color:#fff}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
 @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
-.speaker{text-align:center;display:grid;gap:10px;justify-items:center}
+.speaker{text-align:center;display:grid;gap:10px;justify-items:center;align-content:start}
 .speaker .who{font-family:"Dela Gothic One";font-size:clamp(26px,5vw,38px)}
 .ring{--p:100;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ac) calc(var(--p)*1%),#ffffff1c 0)}
 .ring b{width:120px;height:120px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;font-family:"Dela Gothic One";font-weight:400;font-size:46px}
@@ -190,6 +191,11 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 .vgrid button{min-height:64px;background:#ffffff1c;color:var(--ink);font-size:17px}
 .vgrid button.on{background:var(--ac2);color:var(--cink)}
 .tally{display:grid;gap:8px;margin-top:10px}
+.rlist{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px;counter-reset:r}
+.rlist li{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:8px;align-items:center;background:#ffffff14;border-radius:12px;padding:6px 10px;font-weight:800}
+.rlist li::before{counter-increment:r;content:counter(r) "位";color:var(--ac2);font-family:"Dela Gothic One";font-weight:400}
+.rlist li div{display:flex;gap:4px}.rlist li button{min-width:44px;padding:0;background:#ffffff22}
+.medal{font-family:"Dela Gothic One";color:var(--ac2)}
 .tally div{display:grid;grid-template-columns:7em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-weight:800}
 .tally i{display:block;height:22px;border-radius:8px;background:var(--ac);font-style:normal}
 .tally .lose i{background:var(--ng)}
@@ -208,6 +214,12 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
       <ul class="order" id="orderShow"></ul>
     </div>
     <div class="panel"><h2 style="font-size:20px">これまでの説明</h2><ul class="log" id="logShow"></ul></div>
+  </div>
+  <div class="panel hide" id="rankBox">
+    <h2 style="font-size:22px">答え発表！ 順位をつけよう</h2>
+    <div class="mute" id="rankInfo"></div>
+    <ol class="rlist" id="rlist"></ol>
+    <button id="rankBtn">この順位で決定</button>
   </div>
   <div class="panel hide" id="voteBox">
     <h2 style="font-size:22px">投票：一番わかってなさそうなのは？</h2>
@@ -373,7 +385,7 @@ const qs=new URLSearchParams(location.search);if(qs.get('room'))$('codeIn').valu
 let peer=null,isHost=false,hostConn=null,myCode='',view=null;
 // ===== ホスト側の状態 =====
 let S=null;const conns=new Map(); // token -> conn
-function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3,wwMin:3},sp:null,hb:null,ww:null,sk:null}}
+function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3,wwMin:3,rank:false},sp:null,hb:null,ww:null,sk:null}}
 let pidN=0;const addPlayer=(tk,name)=>S.players.push({token:tk,pid:'p'+(pidN++),name,on:true});
 // ===== 知ったかぶり：言葉と意味のランダム生成 =====
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -424,7 +436,7 @@ function onClientConn(c){
       broadcast()}
     else if(d.t==='act'&&c._tk)act(c._tk,d);
   });
-  c.on('close',()=>{if(c._tk&&conns.get(c._tk)===c){conns.delete(c._tk);const p=S.players.find(p=>p.token===c._tk);if(p)p.on=false;if(S.phase==='vote')checkVotes();if(S.phase==='wwvote')wwCheck();broadcast()}});
+  c.on('close',()=>{if(c._tk&&conns.get(c._tk)===c){conns.delete(c._tk);const p=S.players.find(p=>p.token===c._tk);if(p)p.on=false;if(S.phase==='vote')checkVotes();if(S.phase==='rank')checkRanks();if(S.phase==='wwvote')wwCheck();broadcast()}});
 }
 function viewFor(tk){const v=JSON.parse(JSON.stringify(S));
   if(v.phase==='play')for(const id in v.cards)if(v.cards[id].turn>S.turnNo)delete v.cards[id];
@@ -435,7 +447,8 @@ function viewFor(tk){const v=JSON.parse(JSON.stringify(S));
   if(v.sp){const sp=v.sp,done=v.phase==='sres';
     sp.order=S.sp.order.map(pidOf);sp.remain=Math.max(0,S.sp.endsAt-Date.now());
     sp.youWolf=S.sp.wolf===tk;sp.inGame=S.sp.order.includes(tk);
-    if(!done&&(!S.st.wolf||sp.youWolf))sp.meaning=null;
+    if(!done&&v.phase!=='rank'&&(!S.st.wolf||sp.youWolf))sp.meaning=null;
+    sp.myRank=S.sp.ranks&&S.sp.ranks[tk]||null;sp.rankedCount=S.sp.ranks?Object.keys(S.sp.ranks).length:0;delete sp.ranks;
     sp.wolf=done&&S.sp.wolf?pidOf(S.sp.wolf):null;
     sp.myVote=S.sp.votes[tk]||null;sp.votedCount=Object.keys(S.sp.votes).length;
     sp.votes=done?Object.fromEntries(Object.entries(S.sp.votes).map(([a,b])=>[pidOf(a),b])):null}
@@ -470,6 +483,8 @@ function act(tk,d){
   else if(d.a==='move'&&c&&S.phase==='play'){const i=S.line.indexOf(d.id),j=i+(d.dir<0?-1:1);if(i>=0&&j>=0&&j<S.line.length){[S.line[i],S.line[j]]=[S.line[j],S.line[i]]}}
   else if(d.a==='say'&&S.phase==='sp'&&S.sp.order[S.sp.turn%S.sp.order.length]===tk){S.sp.cur=String(d.text||'').slice(0,80)}
   else if(d.a==='done'&&S.phase==='sp'&&(S.sp.order[S.sp.turn%S.sp.order.length]===tk||tk===token)){nextTurn()}
+  else if(d.a==='rank'&&S.phase==='rank'&&S.sp.order.includes(tk)){const others=S.sp.order.filter(t=>t!==tk).map(t=>S.players.find(p=>p.token===t).pid);
+    const list=Array.isArray(d.list)?d.list.map(String):[];if(list.length!==others.length||!others.every(x=>list.includes(x)))return;S.sp.ranks[tk]=list;checkRanks()}
   else if(d.a==='vote'&&S.phase==='vote'&&S.sp.order.includes(tk)){const tp=S.players.find(p=>p.pid===d.pid);if(tp&&tp.token!==tk&&S.sp.order.includes(tp.token)){S.sp.votes[tk]=tp.pid;checkVotes()}}
   else if(['secret','answer','ask','auto','guess'].includes(d.a)){if(!hbAct(tk,d))return}
   else if(String(d.a).startsWith('ww')&&d.a!=='wwMin'){if(!wwAct(tk,d))return}
@@ -487,6 +502,8 @@ function hostAct(d){
   else if(d.a==='sec'&&S.phase==='lobby')S.st.sec=Math.max(5,Math.min(60,d.v|0));
   else if(d.a==='turns'&&S.phase==='lobby')S.st.turns=Math.max(1,Math.min(5,d.v|0));
   else if(d.a==='wolf'&&S.phase==='lobby')S.st.wolf=!!d.v;
+  else if(d.a==='judge'&&S.phase==='lobby')S.st.rank=!!d.v;
+  else if(d.a==='forceRank'&&S.phase==='rank')finishRank();
   else if(d.a==='start'){if(S.game==='shitta')startShitta();else if(S.game==='hb')startHb();else if(S.game==='ww')startWw();else if(S.game==='skull')startSk();else deal()}
   else if(d.a==='forceVote'&&S.phase==='vote')finishVote();
   else if(d.a==='hbSkip')hbSkip();
@@ -614,7 +631,14 @@ function skipOffline(){while(S.phase==='sp'&&S.sp.turn<S.sp.total&&!(S.players.f
 function nextTurn(){const p=S.players.find(p=>p.token===curTk());
   S.sp.log.push({name:p?p.name:'?',text:S.sp.cur,round:Math.floor(S.sp.turn/S.sp.order.length)+1});
   S.sp.cur='';S.sp.turn++;S.sp.endsAt=Date.now()+S.st.sec*1000;skipOffline()}
-function toVote(){S.phase='vote';S.sp.cur=''}
+function toVote(){S.sp.cur='';if(S.st.rank){S.phase='rank';S.sp.ranks={}}else S.phase='vote'}
+function checkRanks(){const need=S.sp.order.filter(t=>(S.players.find(p=>p.token===t)||{}).on);if(need.every(t=>S.sp.ranks[t]))finishRank()}
+function finishRank(){const sp=S.sp,pidOf=t=>(S.players.find(p=>p.token===t)||{}).pid;const sum={},cnt={};
+  sp.order.forEach(t=>{sum[pidOf(t)]=0;cnt[pidOf(t)]=0});
+  const lists={};for(const [t,list] of Object.entries(sp.ranks)){lists[pidOf(t)]=list;list.forEach((pid,i)=>{if(pid in sum){sum[pid]+=i+1;cnt[pid]++}})}
+  const avg={};for(const pid in sum)avg[pid]=cnt[pid]?sum[pid]/cnt[pid]:99;
+  const order=Object.keys(avg).sort((a,b)=>avg[a]-avg[b]);const place={};order.forEach((pid,i)=>{place[pid]=i>0&&avg[pid]===avg[order[i-1]]?place[order[i-1]]:i+1});
+  sp.res={rank:true,avg,order,place,lists,losers:[]};S.phase='sres'}
 function checkVotes(){const need=S.sp.order.filter(t=>(S.players.find(p=>p.token===t)||{}).on);if(need.every(t=>S.sp.votes[t]))finishVote()}
 function finishVote(){const c={};S.sp.order.forEach(t=>c[S.players.find(p=>p.token===t).pid]=0);Object.values(S.sp.votes).forEach(pid=>{if(pid in c)c[pid]++});
   const mx=Math.max(...Object.values(c));S.sp.res={count:c,losers:mx>0?Object.keys(c).filter(k=>c[k]===mx):[]};S.phase='sres'}
@@ -646,7 +670,7 @@ function send(d){d.t='act';if(isHost)act(token,d);else if(hostConn&&hostConn.ope
 let lastPhase='',lastRound=-1;
 function render(){
   const v=view;if(!v)return;
-  const num=v.phase==='play'||v.phase==='result',shi=['sp','vote','sres'].includes(v.phase),hbp=['hbset','hb','hbend'].includes(v.phase);
+  const num=v.phase==='play'||v.phase==='result',shi=['sp','vote','rank','sres'].includes(v.phase),hbp=['hbset','hb','hbend'].includes(v.phase);
   const wwp=['wwtalk','wwvote','wwguess','wwres'].includes(v.phase),skp=['skplace','skturn','skbid','skflip','skres','skend'].includes(v.phase);
   $('ww').classList.toggle('hide',!wwp);$('sk').classList.toggle('hide',!skp);
   if(wwp||skp){for(const id of ['lobby','play','shitta','hb'])$(id).classList.add('hide');if(wwp)renderWw(v);else renderSk(v);lastPhase=v.phase;lastRound=v.round;return}
@@ -670,6 +694,8 @@ function renderLobby(v){
   seg('secSeg',[[5,'5秒'],[10,'10秒'],[15,'15秒'],[20,'20秒']],v.st.sec,'sec');
   seg('turnSeg',[[1,'1'],[2,'2'],[3,'3'],[4,'4']],v.st.turns,'turns');
   seg('modeSeg',[[0,'全員知らない'],[1,'1人だけ知らない']],v.st.wolf?1:0,'wolf');
+  seg('judgeSeg',[[0,'投票で負けを決める'],[1,'答え発表→順位付け']],v.st.rank?1:0,'judge');
+  $('judgeHelp').textContent=v.st.rank?'説明タイムのあとに本当の意味を発表。各自が自分以外のプレイヤーを「答えに近かった順・うまかった順」に並べ、平均順位で最終順位が決まります。':'説明タイムのあと「一番わかってなさそうな人」に投票。最多票の人が負け。';
   $('modeHelp').textContent=v.st.wolf?'1人以外には言葉の「本当の意味」が見えます。知らない1人はバレないように知ったかぶり！':'誰も意味を知りません。全員アドリブで、一番それっぽく説明できなかった人が負け。';
   $('setShi').classList.toggle('hide',v.game!=='shitta');$('setNum').classList.toggle('hide',v.game!=='number');
   const minP=['shitta','ww','skull'].includes(v.game)?3:2;$('startBtn').disabled=on<minP;
@@ -682,7 +708,7 @@ let tTimer;const pushTheme=()=>{clearTimeout(tTimer);tTimer=setTimeout(()=>send(
 ['themeIn','lowIn','highIn'].forEach(id=>$(id).addEventListener('input',pushTheme));
 $('randTheme').onclick=()=>{const t=THEMES[Math.floor(Math.random()*THEMES.length)];$('themeIn').value=t[0];$('lowIn').value=t[1];$('highIn').value=t[2];pushTheme()};
 $('startBtn').onclick=()=>send({a:'start'});
-for(const id of ['gameSeg','secSeg','turnSeg','modeSeg','digSeg','wwSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
+for(const id of ['gameSeg','secSeg','turnSeg','modeSeg','judgeSeg','digSeg','wwSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
 
 // ===== ワードウルフ：描画 =====
 let wwEnd=0;
@@ -841,7 +867,7 @@ function renderShitta(v){
   const sp=v.sp,P=Object.fromEntries(v.players.map(p=>[p.pid,p]));const nm=pid=>(P[pid]||{}).name||'?';
   $('wordShow').textContent=sp.word;
   const done=v.phase==='sres';
-  $('meanBox').innerHTML=done?`<div class="meaning">本当の意味：${esc(sp.meaning)}</div>`:
+  $('meanBox').innerHTML=done||v.phase==='rank'?`<div class="meaning">本当の意味：${esc(sp.meaning)}</div>`:
     (v.st.wolf?(sp.youWolf?'<div class="meaning wolf">あなたは意味を知らない側！バレないように知ったかぶりしよう</div>':(sp.meaning?`<div class="meaning">意味（知らない人が1人います）：${esc(sp.meaning)}</div>`:'')):'<div class="mute" style="text-align:center">誰も意味を知りません。それっぽく説明しよう！</div>');
   $('spStage').classList.toggle('hide',v.phase!=='sp'&&!sp.log.length);
   const speaking=v.phase==='sp';const cur=speaking?sp.order[sp.turn%sp.order.length]:null;const mine=cur===v.myPid;
@@ -861,9 +887,21 @@ function renderShitta(v){
     $('voteInfo').textContent=sp.inGame?(sp.myVote?`${nm(sp.myVote)} に投票しました（変更OK）。投票済み ${sp.votedCount} / ${sp.order.length}`:`自分以外の1人を選んでください。投票済み ${sp.votedCount} / ${sp.order.length}`):`観戦中です。投票済み ${sp.votedCount} / ${sp.order.length}`;
     $('vgrid').innerHTML=sp.inGame?sp.order.filter(pid=>pid!==v.myPid).map(pid=>`<button data-pid="${pid}" class="${sp.myVote===pid?'on':''}">${esc(nm(pid))}</button>`).join(''):'';
   }
+  // 順位付け
+  $('rankBox').classList.toggle('hide',v.phase!=='rank');
+  if(v.phase==='rank'){const others=sp.order.filter(pid=>pid!==v.myPid);
+    if(rankRound!==v.round||!rankDraft||rankDraft.length!==others.length||!others.every(x=>rankDraft.includes(x))){rankDraft=sp.myRank?sp.myRank.slice():others.slice();rankRound=v.round}
+    $('rankInfo').textContent=(sp.inGame?(sp.myRank?'提出済み（並べ直して再提出もOK）。':'答えに近かった・うまかった順に、自分以外を並べてください。'):'観戦中です。')+`提出 ${sp.rankedCount} / ${sp.order.length}`;
+    $('rlist').innerHTML=sp.inGame?rankDraft.map((pid,i)=>`<li><span>${esc(nm(pid))}</span><div><button data-ru="${i}" ${i===0?'disabled':''} aria-label="上へ">▲</button><button data-rd="${i}" ${i===rankDraft.length-1?'disabled':''} aria-label="下へ">▼</button></div></li>`).join(''):'';
+    $('rankBtn').classList.toggle('hide',!sp.inGame)}
   // 結果
   $('shiRes').classList.toggle('hide',!done);
-  if(done){const r=sp.res,mx=Math.max(1,...Object.values(r.count));
+  if(done&&sp.res.rank){const r=sp.res;
+    $('shiResHead').innerHTML=`<div class="big" style="font-size:clamp(28px,6vw,48px)">1位：<span style="color:var(--ac2)">${esc(r.order.filter(pid=>r.place[pid]===1).map(nm).join('、'))}</span></div>`+(sp.wolf?`<p style="font-weight:800">意味を知らなかったのは <span style="color:var(--ac2)">${esc(nm(sp.wolf))}</span>（${r.place[sp.wolf]}位）</p>`:'')+'<p class="mute">平均順位が小さいほど上位</p>';
+    const n=sp.order.length;
+    $('tally').innerHTML=r.order.map(pid=>`<div class="${r.place[pid]===n||r.place[pid]===Math.max(...Object.values(r.place))?'lose':''}"><span><span class="medal">${r.place[pid]}位</span> ${esc(nm(pid))}</span><i style="width:${Math.max(4,(n-r.avg[pid]+1)/n*100)}%"></i><span>${r.avg[pid]===99?'-':r.avg[pid].toFixed(1)}</span></div>`).join('')+
+      `<details style="margin-top:10px"><summary class="mute">みんなのつけた順位を見る</summary>${Object.entries(r.lists).map(([who,list])=>`<p style="margin:6px 0"><b>${esc(nm(who))}</b>：${list.map((pid,i)=>`${i+1}.${esc(nm(pid))}`).join('　')}</p>`).join('')}</details>`}
+  else if(done){const r=sp.res,mx=Math.max(1,...Object.values(r.count));
     const lose=r.losers.map(nm).join('、');
     let head=r.losers.length?`<div class="big" style="font-size:clamp(28px,6vw,48px);color:var(--ng)">負け：${esc(lose)}</div>`:'<div class="big">投票なし</div>';
     if(sp.wolf)head+=`<p style="font-weight:800">意味を知らなかったのは <span style="color:var(--ac2)">${esc(nm(sp.wolf))}</span> でした！${r.losers.includes(sp.wolf)?'見破られた！':'知ったかぶり成功！'}</p>`;
@@ -871,7 +909,7 @@ function renderShitta(v){
     $('tally').innerHTML=Object.entries(r.count).sort((a,b)=>b[1]-a[1]).map(([pid,c])=>`<div class="${r.losers.includes(pid)?'lose':''}"><span>${esc(nm(pid))}</span><i style="width:${Math.max(4,c/mx*100)}%"></i><span>${c}票</span></div>`).join('');
   }
   let h='';
-  if(v.isHost){if(v.phase==='vote')h='<button class="sub" id="forceVote">投票を締め切る</button>';else if(done)h='<button id="shiAgain">次の言葉で遊ぶ</button><button class="sub" id="lobbyBtn2">ロビーへ戻る</button>'}
+  if(v.isHost){if(v.phase==='vote')h='<button class="sub" id="forceVote">投票を締め切る</button>';else if(v.phase==='rank')h='<button class="sub" id="forceRank">順位付けを締め切る</button>';else if(done)h='<button id="shiAgain">次の言葉で遊ぶ</button><button class="sub" id="lobbyBtn2">ロビーへ戻る</button>'}
   else if(done)h='<span class="mute">ホストが次のラウンドを始めるのを待っています</span>';
   $('shiActs').innerHTML=h;
 }
@@ -881,7 +919,11 @@ let sTimer;$('sayIn').addEventListener('input',()=>{clearTimeout(sTimer);sTimer=
 $('sayIn').addEventListener('keydown',e=>{if(e.key==='Enter'){send({a:'say',text:$('sayIn').value});send({a:'done'})}});
 $('doneBtn').onclick=()=>{if(!$('sayIn').classList.contains('hide'))send({a:'say',text:$('sayIn').value});send({a:'done'})};
 $('vgrid').onclick=e=>{const b=e.target.closest('button[data-pid]');if(b)send({a:'vote',pid:b.dataset.pid})};
-$('shiActs').onclick=e=>{const id=e.target.id;if(id==='forceVote')send({a:'forceVote'});else if(id==='shiAgain')send({a:'start'});else if(id==='lobbyBtn2')send({a:'lobby'})};
+let rankDraft=null,rankRound=-1;
+$('rlist').onclick=e=>{const b=e.target.closest('button');if(!b||!rankDraft)return;const i=+(b.dataset.ru??b.dataset.rd),j=b.dataset.ru!==undefined?i-1:i+1;
+  if(j<0||j>=rankDraft.length)return;[rankDraft[i],rankDraft[j]]=[rankDraft[j],rankDraft[i]];render()};
+$('rankBtn').onclick=()=>{if(rankDraft)send({a:'rank',list:rankDraft})};
+$('shiActs').onclick=e=>{const id=e.target.id;if(id==='forceRank')send({a:'forceRank'});else if(id==='forceVote')send({a:'forceVote'});else if(id==='shiAgain')send({a:'start'});else if(id==='lobbyBtn2')send({a:'lobby'})};
 $('copyLink').onclick=async()=>{const url=location.origin+location.pathname+'?room='+myCode;
   try{await navigator.clipboard.writeText(url);$('copyMsg').textContent='コピーしました'}catch(e){$('copyMsg').textContent=url}};
 
