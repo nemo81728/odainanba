@@ -56,7 +56,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   </div>
   <form id="entryForm" class="panel">
     <h2 style="font-size:24px">あそべるゲーム</h2>
-    <p class="mute" style="margin:0"><b style="color:var(--ac2)">お題ナンバー</b>：1〜100の数字をお題に沿った「キャラや物」で表現して、みんなで小さい順に並べる協力ゲーム。<br><b style="color:var(--ac2)">知ったかぶり</b>：ランダムに作られた謎の言葉を、持ち時間内にそれっぽく説明。最後に投票して「一番わかってなさそうな人」が負け。<br><b style="color:var(--ac2)">数字当て質問</b>（2〜4人）：みんなの秘密の数字を質問と予想で暴き合い、当てられたら脱落。最後まで残った人が勝ち。</p>
+    <p class="mute" style="margin:0"><b style="color:var(--ac2)">お題ナンバー</b>：1〜100の数字をお題に沿った「キャラや物」で表現して、みんなで小さい順に並べる協力ゲーム。<br><b style="color:var(--ac2)">知ったかぶり</b>：ランダムに作られた謎の言葉を、持ち時間内にそれっぽく説明。最後に投票して「一番わかってなさそうな人」が負け。<br><b style="color:var(--ac2)">数字当て質問</b>（2〜4人）：みんなの秘密の数字を質問と予想で暴き合い、当てられたら脱落。最後まで残った人が勝ち。<br><b style="color:var(--ac2)">ワードウルフ</b>（3人〜）：1人だけ違うお題。話し合って少数派（ウルフ）を投票で見つけよう。<br><b style="color:var(--ac2)">スカル</b>（3〜6人）：花とドクロの円盤を伏せて置き、「何枚めくれるか」を競り合うブラフゲーム。2回成功で勝ち。</p>
     <label>名前<input id="nameIn" maxlength="12" placeholder="ニックネーム" required></label>
     <button type="button" id="createBtn">部屋を作る（ホスト）</button>
     <div class="row" style="flex-wrap:nowrap"><input id="codeIn" maxlength="4" placeholder="部屋コード4文字" style="text-transform:uppercase"><button type="button" id="joinBtn" class="y" style="flex:none">参加</button></div>
@@ -91,6 +91,13 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
       <div><div class="mute">1人の持ち時間</div><div class="seg" id="secSeg"></div></div>
       <div><div class="mute">ターン数（全員が何周するか）</div><div class="seg" id="turnSeg"></div></div>
       <div><div class="mute">モード</div><div class="seg" id="modeSeg"></div><div class="mute" id="modeHelp" style="margin-top:4px"></div></div>
+    </div>
+    <div id="setWw" class="set hide">
+      <div><div class="mute">話し合いの時間</div><div class="seg" id="wwSeg"></div></div>
+      <div class="mute">全員に似たお題が配られますが、1人（ウルフ）だけ違います。自分がウルフかどうかは分かりません。時間内に話し合って投票し、ウルフを当てれば市民の勝ち。ただし見つかったウルフが市民のお題を当てたら逆転勝ち。同票ならウルフの逃げ切り。</div>
+    </div>
+    <div id="setSk" class="set hide">
+      <div class="mute">全員が「花3枚＋ドクロ1枚」の円盤を持ちます。①全員1枚ずつ伏せて置く ②手番の人は「もう1枚置く」か「何枚めくれるか入札」する ③入札は時計回りにつり上げかパス ④最高入札者は自分の円盤を全部めくってから、他人の一番上を好きにめくる。ドクロが出たら失敗で円盤を1枚失う（全部なくすと脱落）。花だけで入札数をめくれたら成功。2回成功か最後の1人で勝ち。</div>
     </div>
     <div id="setHb" class="set hide">
       <div><div class="mute">秘密の数字の桁数（同じ数字は使えません）</div><div class="seg" id="digSeg"></div></div>
@@ -275,6 +282,72 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   <div class="actions" id="hbActs"></div>
 </section>
 
+<!-- ワードウルフ -->
+<style>
+#ww{display:grid;gap:18px}
+.wwWord{text-align:center}
+.wwWord .big{font-size:clamp(44px,11vw,90px);color:var(--ac2);margin:6px 0}
+.wwTimer{font-family:"Dela Gothic One";font-size:clamp(40px,9vw,72px);text-align:center}
+.wwTimer.hot{color:var(--ng)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pills span{background:#ffffff18;border-radius:999px;padding:6px 14px;font-weight:800}
+.pills span.wolf{background:var(--ng)}
+</style>
+<section id="ww" class="hide">
+  <div class="wwWord"><div class="mute">あなたのお題</div><div class="big" id="wwWordShow"></div><div class="mute" id="wwNote">自分がウルフかどうかは分かりません。お題を直接言わずに話そう！</div></div>
+  <div class="panel" id="wwTalk" style="text-align:center;display:grid;gap:10px">
+    <div class="mute">話し合いの残り時間</div><div class="wwTimer" id="wwTimer">3:00</div>
+    <div class="pills" id="wwPl"></div>
+  </div>
+  <div class="panel hide" id="wwVote">
+    <h2 style="font-size:22px">投票：ウルフだと思う人は？</h2>
+    <div class="mute" id="wwVoteInfo"></div><div class="vgrid" id="wwVgrid"></div>
+  </div>
+  <div class="panel hide" id="wwGuess" style="display:grid;gap:10px">
+    <h2 style="font-size:22px" id="wwGuessHead"></h2>
+    <div class="row" style="flex-wrap:nowrap" id="wwGuessForm"><input id="wwGuessIn" maxlength="20" placeholder="市民のお題は？"><button id="wwGuessBtn" class="y" style="flex:none">回答</button></div>
+    <div id="wwJudge" class="row"></div>
+  </div>
+  <div class="panel hide" id="wwRes"><div id="wwResHead" style="text-align:center"></div><div class="tally" id="wwTally"></div></div>
+  <div class="actions" id="wwActs"></div>
+</section>
+
+<!-- スカル -->
+<style>
+#sk{display:grid;gap:18px}
+#skMsg{text-align:center;font-weight:800;font-size:clamp(18px,3.5vw,24px);min-height:1.6em}
+.skBoard{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.skP{background:#ffffff12;border-radius:18px;padding:12px;text-align:center;border:3px solid transparent;display:grid;gap:6px;justify-items:center}
+.skP.turn{border-color:var(--ac2)}.skP.dead{opacity:.4}.skP.pass{opacity:.65}
+.skP.can{cursor:pointer;border-color:var(--ac);animation:glow 1.2s infinite alternate}
+@keyframes glow{to{box-shadow:0 0 18px var(--ac)}}
+.skP .nm{font-weight:800}
+.stars{color:var(--ac2);font-size:14px;font-weight:800}
+.stack{display:flex;flex-direction:column-reverse;align-items:center;min-height:120px;justify-content:flex-start}
+.disc{width:64px;height:22px;border-radius:50%;margin-top:-1px;background:radial-gradient(ellipse at 50% 30%,#7a6bd6,#3b2f86);border:2px solid #1a1440;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.disc.f{background:radial-gradient(ellipse at 50% 30%,#ffd6e6,#ff7aa8);color:#7a1640}
+.disc.s{background:radial-gradient(ellipse at 50% 30%,#555,#111);color:#fff}
+.disc.mineHid{outline:2px dashed #ffffff88}
+.skInfo{font-size:13px;color:var(--mute)}
+.skBid{font-family:"Dela Gothic One";font-size:22px;color:var(--ac2)}
+#skCtl{display:grid;gap:10px}
+#skBidRow{display:flex;gap:6px;flex-wrap:wrap}
+#skBidRow button{min-width:48px}
+.skLog{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px;font-size:14px;max-height:220px;overflow:auto}
+</style>
+<section id="sk" class="hide">
+  <div id="skMsg"></div>
+  <div class="skBoard" id="skBoard"></div>
+  <div class="panel hide" id="skCtl">
+    <div class="mute" id="skHand"></div>
+    <div class="row" id="skPlaceRow"><button id="skPF">花を置く</button><button id="skPS" class="sub" style="background:#111;color:#fff">ドクロを置く</button></div>
+    <div id="skBidBox"><div class="mute" id="skBidLbl">入札（何枚めくれるか）</div><div id="skBidRow"></div></div>
+    <div><button id="skPass" class="sub hide">パス</button></div>
+  </div>
+  <div class="panel"><h2 style="font-size:18px">できごと</h2><ul class="skLog" id="skLog"></ul></div>
+  <div class="actions" id="skActs"></div>
+</section>
+
 <p class="mute" style="text-align:center;margin-top:30px">ホストがページを閉じると部屋は終了します。通信はブラウザ同士の直接接続（PeerJS）です。</p>
 </main>
 
@@ -300,7 +373,7 @@ const qs=new URLSearchParams(location.search);if(qs.get('room'))$('codeIn').valu
 let peer=null,isHost=false,hostConn=null,myCode='',view=null;
 // ===== ホスト側の状態 =====
 let S=null;const conns=new Map(); // token -> conn
-function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3},sp:null,hb:null}}
+function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3,wwMin:3},sp:null,hb:null,ww:null,sk:null}}
 let pidN=0;const addPlayer=(tk,name)=>S.players.push({token:tk,pid:'p'+(pidN++),name,on:true});
 // ===== 知ったかぶり：言葉と意味のランダム生成 =====
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -351,7 +424,7 @@ function onClientConn(c){
       broadcast()}
     else if(d.t==='act'&&c._tk)act(c._tk,d);
   });
-  c.on('close',()=>{if(c._tk&&conns.get(c._tk)===c){conns.delete(c._tk);const p=S.players.find(p=>p.token===c._tk);if(p)p.on=false;if(S.phase==='vote')checkVotes();broadcast()}});
+  c.on('close',()=>{if(c._tk&&conns.get(c._tk)===c){conns.delete(c._tk);const p=S.players.find(p=>p.token===c._tk);if(p)p.on=false;if(S.phase==='vote')checkVotes();if(S.phase==='wwvote')wwCheck();broadcast()}});
 }
 function viewFor(tk){const v=JSON.parse(JSON.stringify(S));
   if(v.phase==='play')for(const id in v.cards)if(v.cards[id].turn>S.turnNo)delete v.cards[id];
@@ -373,6 +446,17 @@ function viewFor(tk){const v=JSON.parse(JSON.stringify(S));
       ready:h.pl.map(t=>!!h.secret[t]),secret:h.pl.map(t=>(t===tk||done||!h.alive[t])?(h.secret[t]||''):null),
       pending:h.pending?{by:pidOf(h.pending.by),to:pidOf(h.pending.to),q:h.pending.q}:null,
       log:h.log.map(l=>({by:pidOf(l.by),to:pidOf(l.to),kind:l.kind,q:l.q,a:l.a}))}}
+  if(v.ww){const w=S.ww,end=v.phase==='wwres';
+    v.ww={pl:w.pl.map(pidOf),word:w.pl.includes(tk)?(tk===w.wolf?w.wolfWord:w.cit):null,remain:Math.max(0,w.endsAt-Date.now()),inGame:w.pl.includes(tk),
+      youWolf:(v.phase==='wwguess'||end)&&tk===w.wolf,myVote:w.votes[tk]?pidOf(w.votes[tk]):null,votedCount:Object.keys(w.votes).length,
+      guess:w.guess,wolf:(v.phase==='wwguess'||end)?pidOf(w.wolf):null,cit:end?w.cit:null,wolfWord:end?w.wolfWord:null,
+      res:w.res?{count:Object.fromEntries(Object.entries(w.res.count).map(([t,c])=>[pidOf(t),c])),exec:w.res.exec?pidOf(w.res.exec):null,win:w.res.win||null,why:w.res.why||''}:null}}
+  if(v.sk){const k=S.sk,end=v.phase==='skend';
+    v.sk={me:k.pl.indexOf(tk),turn:k.turn,bid:k.bid,high:k.high?pidOf(k.high):null,chal:k.chal?pidOf(k.chal):null,got:k.got,log:k.log,winner:k.winner?pidOf(k.winner):null,
+      total:skTotal(),res:k.res?{ok:k.res.ok,chal:pidOf(k.res.chal),owner:k.res.owner?pidOf(k.res.owner):null,lost:(k.res.lostFor===tk)?k.res.lost:null}:null,
+      ps:k.pl.map(t=>{const st=k.stack[t],h=k.hand[t],own=t===tk;
+        return{pid:pidOf(t),alive:skAlive(t),wins:k.wins[t],discs:h.f+h.s,passed:!!k.passed[t],n:st.length,flip:k.flip[t],
+          shown:st.slice(st.length-k.flip[t]).reverse(),mine:own?st.slice():null,hand:own?{f:h.f,s:h.s}:null,avail:own?skAvail(t):null}})}}
   v.isHost=tk===token;return v}
 function broadcast(){for(const [tk,c] of conns)try{c.send({t:'state',s:viewFor(tk)})}catch(e){}view=viewFor(token);render()}
 
@@ -388,6 +472,8 @@ function act(tk,d){
   else if(d.a==='done'&&S.phase==='sp'&&(S.sp.order[S.sp.turn%S.sp.order.length]===tk||tk===token)){nextTurn()}
   else if(d.a==='vote'&&S.phase==='vote'&&S.sp.order.includes(tk)){const tp=S.players.find(p=>p.pid===d.pid);if(tp&&tp.token!==tk&&S.sp.order.includes(tp.token)){S.sp.votes[tk]=tp.pid;checkVotes()}}
   else if(['secret','answer','ask','auto','guess'].includes(d.a)){if(!hbAct(tk,d))return}
+  else if(String(d.a).startsWith('ww')&&d.a!=='wwMin'){if(!wwAct(tk,d))return}
+  else if(String(d.a).startsWith('sk')){if(!skAct(tk,d))return}
   else if(tk===token)hostAct(d);
   else return;
   broadcast();
@@ -395,17 +481,85 @@ function act(tk,d){
 function hostAct(d){
   if(d.a==='perCard'&&S.phase==='lobby')S.perCard=Math.max(1,Math.min(5,d.v|0));
   else if(d.a==='theme'){S.theme=String(d.theme||'').slice(0,40);S.low=String(d.low||'').slice(0,12);S.high=String(d.high||'').slice(0,12)}
-  else if(d.a==='game'&&S.phase==='lobby'&&['number','shitta','hb'].includes(d.v))S.game=d.v;
+  else if(d.a==='game'&&S.phase==='lobby'&&['number','shitta','hb','ww','skull'].includes(d.v))S.game=d.v;
+  else if(d.a==='wwMin'&&S.phase==='lobby')S.st.wwMin=[2,3,5].includes(d.v)?d.v:3;
   else if(d.a==='digits'&&S.phase==='lobby')S.st.digits=d.v===4?4:3;
   else if(d.a==='sec'&&S.phase==='lobby')S.st.sec=Math.max(5,Math.min(60,d.v|0));
   else if(d.a==='turns'&&S.phase==='lobby')S.st.turns=Math.max(1,Math.min(5,d.v|0));
   else if(d.a==='wolf'&&S.phase==='lobby')S.st.wolf=!!d.v;
-  else if(d.a==='start'){if(S.game==='shitta')startShitta();else if(S.game==='hb')startHb();else deal()}
+  else if(d.a==='start'){if(S.game==='shitta')startShitta();else if(S.game==='hb')startHb();else if(S.game==='ww')startWw();else if(S.game==='skull')startSk();else deal()}
   else if(d.a==='forceVote'&&S.phase==='vote')finishVote();
   else if(d.a==='hbSkip')hbSkip();
   else if(d.a==='reveal'&&S.phase==='play')reveal();
-  else if(d.a==='lobby'){S.phase='lobby';S.cards={};S.line=[];S.result=null;S.sp=null;S.hb=null}
+  else if(d.a==='lobby'){S.phase='lobby';S.cards={};S.line=[];S.result=null;S.sp=null;S.hb=null;S.ww=null;S.sk=null}
 }
+// ===== ワードウルフ：進行 =====
+const WW=[['うどん','そば'],['犬','猫'],['コーヒー','紅茶'],['海','プール'],['ラーメン','つけ麺'],['カレー','シチュー'],['野球','ソフトボール'],['新幹線','飛行機'],
+ ['ディズニーランド','USJ'],['スマホ','タブレット'],['コンビニ','スーパー'],['焼肉','しゃぶしゃぶ'],['お寿司','海鮮丼'],['夏休み','冬休み'],['サンタクロース','お年玉'],
+ ['温泉','銭湯'],['映画館','カラオケ'],['マクドナルド','ケンタッキー'],['チョコレート','キャラメル'],['ピアノ','ギター'],['雪','雨'],['桜','紅葉'],
+ ['YouTube','テレビ'],['自転車','バイク'],['先生','親'],['遊園地','動物園'],['ポテトチップス','ポップコーン'],['朝ごはん','昼ごはん'],['結婚式','誕生日会'],
+ ['バスケットボール','バレーボール'],['たこ焼き','お好み焼き'],['ハロウィン','クリスマス'],['シャンプー','ボディソープ'],['電車','バス'],['りんご','なし'],
+ ['花火','キャンプファイヤー'],['ゲーム','漫画'],['キャンプ','バーベキュー'],['ドラえもん','アンパンマン'],['餃子','シュウマイ'],['アイス','かき氷'],['美容院','歯医者']];
+function startWw(){const ps=S.players.filter(p=>p.on).map(p=>p.token);const pair=shuffle(pick(WW).slice());
+  S.ww={pl:ps,cit:pair[0],wolfWord:pair[1],wolf:pick(ps),endsAt:Date.now()+S.st.wwMin*60000,votes:{},res:null,guess:null};S.phase='wwtalk';S.round++}
+function wwCheck(){const need=S.ww.pl.filter(hbOn);if(need.every(t=>S.ww.votes[t]))wwFinish()}
+function wwFinish(){const w=S.ww,c={};w.pl.forEach(t=>c[t]=0);Object.values(w.votes).forEach(t=>{if(t in c)c[t]++});
+  const mx=Math.max(...Object.values(c)),top=Object.keys(c).filter(t=>c[t]===mx);
+  w.res={count:c,exec:top.length===1&&mx>0?top[0]:null};
+  if(w.res.exec===w.wolf){S.phase='wwguess'}else{w.res.win='wolf';w.res.why=w.res.exec?'市民を追放してしまった':'同票で決まらず、ウルフが逃げ切った';S.phase='wwres'}}
+function wwJudge(ok){const w=S.ww;w.res.win=ok?'wolf':'cit';w.res.why=ok?'ウルフが市民のお題を当てて逆転！':'ウルフを見事に追放！';S.phase='wwres'}
+function wwAct(tk,d){const w=S.ww;if(!w)return false;
+  if(d.a==='wwVote'&&S.phase==='wwvote'&&w.pl.includes(tk)){const tp=S.players.find(p=>p.pid===d.pid);if(!tp||tp.token===tk||!w.pl.includes(tp.token))return false;w.votes[tk]=tp.token;wwCheck();return true}
+  if(d.a==='wwGuess'&&S.phase==='wwguess'&&tk===w.wolf){w.guess=String(d.v||'').trim().slice(0,20);if(w.guess.replace(/\s/g,'')===w.cit)wwJudge(true);return true}
+  if(tk!==token)return false;
+  if(d.a==='wwToVote'&&S.phase==='wwtalk'){S.phase='wwvote';return true}
+  if(d.a==='wwForce'&&S.phase==='wwvote'){wwFinish();return true}
+  if(d.a==='wwJudge'&&S.phase==='wwguess'&&w.guess!==null){wwJudge(!!d.v);return true}
+  if(d.a==='wwExtend'&&S.phase==='wwtalk'){w.endsAt+=60000;return true}
+  return false}
+
+// ===== スカル：進行 =====
+function skLog(m){const k=S.sk;k.log.push(m);if(k.log.length>30)k.log.shift()}
+const skName=t=>(S.players.find(p=>p.token===t)||{}).name||'?';
+function startSk(){const ps=shuffle(S.players.filter(p=>p.on).slice(0,6).map(p=>p.token));
+  S.sk={pl:ps,hand:Object.fromEntries(ps.map(t=>[t,{f:3,s:1}])),stack:{},flip:{},wins:Object.fromEntries(ps.map(t=>[t,0])),out:[],turn:0,log:[],winner:null};
+  S.round++;skLog('ゲーム開始！');skRound(0)}
+const skAlive=t=>!S.sk.out.includes(t);
+function skRound(start){const k=S.sk;k.pl.forEach(t=>{k.stack[t]=[];k.flip[t]=0});k.bid=0;k.high=null;k.passed={};k.chal=null;k.got=0;k.res=null;
+  k.turn=start;if(!skAlive(k.pl[k.turn]))skAdv();S.phase='skplace';skLog('全員、最初の1枚を伏せて置こう')}
+function skAdv(){const k=S.sk,n=k.pl.length;for(let i=1;i<=n;i++){const j=(k.turn+i)%n,t=k.pl[j];if(skAlive(t)&&!(S.phase==='skbid'&&k.passed[t])){k.turn=j;return}}}
+const skTotal=()=>Object.values(S.sk.stack).reduce((a,s)=>a+s.length,0);
+function skAvail(t){const k=S.sk,h=k.hand[t],st=k.stack[t];return{f:h.f-st.filter(x=>x==='f').length,s:h.s-st.filter(x=>x==='s').length}}
+function skStartChal(t){const k=S.sk;k.chal=t;S.phase='skflip';skLog(`${skName(t)} が ${k.bid} 枚に挑戦！ まず自分の円盤を全部めくる`);
+  const st=k.stack[t];while(k.flip[t]<st.length){const d=st[st.length-1-k.flip[t]];k.flip[t]++;if(d==='s'){skFail(t,t);return}k.got++;if(k.got>=k.bid){skWin(t);return}}}
+function skWin(t){const k=S.sk;k.wins[t]++;skLog(`成功！ ${skName(t)} が ${k.bid} 枚めくりきった（${k.wins[t]}勝目）`);
+  k.res={ok:true,chal:t,next:k.pl.indexOf(t)};if(k.wins[t]>=2){k.winner=t;S.phase='skend';skLog(`${skName(t)} の勝利！`)}else S.phase='skres'}
+function skFail(t,owner){const k=S.sk,h=k.hand[t];const pool=[...Array(h.f).fill('f'),...Array(h.s).fill('s')];const lost=pick(pool);h[lost]--;
+  skLog(`ドクロ！ ${owner===t?'自分の':skName(owner)+' の'}ドクロを引いた。${skName(t)} は円盤を1枚失った`);
+  k.res={ok:false,chal:t,owner,lostFor:t,lost};
+  if(h.f+h.s===0){k.out.push(t);skLog(`${skName(t)} は円盤がなくなり脱落`)}
+  const alive=k.pl.filter(skAlive);if(alive.length===1){k.winner=alive[0];S.phase='skend';skLog(`${skName(alive[0])} の勝利！`);return}
+  let nx=k.pl.indexOf(owner===t?t:owner);k.res.next=nx;S.phase='skres'}
+function skAct(tk,d){const k=S.sk;if(!k)return false;const me=k.pl.indexOf(tk);
+  if(d.a==='skNext'&&S.phase==='skres'&&(tk===token||tk===k.res.chal)){skRound(k.res.next);return true}
+  if(me<0||!skAlive(tk))return false;
+  if(d.a==='skPlace'){const kind=d.k==='s'?'s':'f';if(skAvail(tk)[kind]<=0)return false;
+    if(S.phase==='skplace'){if(k.stack[tk].length)return false;k.stack[tk].push(kind);
+      if(k.pl.filter(skAlive).every(t=>k.stack[t].length)){S.phase='skturn';skLog(`全員置いた。${skName(k.pl[k.turn])} の手番から`)}return true}
+    if(S.phase==='skturn'&&k.turn===me){k.stack[tk].push(kind);skLog(`${skName(tk)} がもう1枚置いた`);skAdv();return true}
+    return false}
+  if(d.a==='skBid'){const n=d.v|0,tot=skTotal();
+    if(S.phase==='skturn'&&k.turn===me&&n>=1&&n<=tot){k.bid=n;k.high=tk;S.phase='skbid';skLog(`${skName(tk)} が ${n} 枚と入札`);if(n===tot){skStartChal(tk);return true}skAdv();if(k.pl[k.turn]===tk)skStartChal(tk);return true}
+    if(S.phase==='skbid'&&k.turn===me&&n>k.bid&&n<=tot){k.bid=n;k.high=tk;skLog(`${skName(tk)} が ${n} 枚につり上げ`);if(n===tot){skStartChal(tk);return true}skAdv();return true}
+    return false}
+  if(d.a==='skPass'&&S.phase==='skbid'&&k.turn===me&&k.high!==tk){k.passed[tk]=true;skLog(`${skName(tk)} はパス`);
+    const left=k.pl.filter(t=>skAlive(t)&&!k.passed[t]);if(left.length===1){skStartChal(left[0]);return true}skAdv();return true}
+  if(d.a==='skFlip'&&S.phase==='skflip'&&k.chal===tk){const tp=S.players.find(p=>p.pid===d.pid);const t=tp&&tp.token;if(!t||t===tk||!k.pl.includes(t))return false;
+    const st=k.stack[t];if(k.flip[t]>=st.length)return false;const disc=st[st.length-1-k.flip[t]];k.flip[t]++;
+    skLog(`${skName(tk)} が ${skName(t)} の円盤をめくった：${disc==='s'?'ドクロ！':'花'}`);
+    if(disc==='s'){skFail(tk,t);return true}k.got++;if(k.got>=k.bid)skWin(tk);return true}
+  return false}
+
 // ===== 数字当て質問：進行 =====
 const AUTO={
  has:{q:p=>`数字「${p}」は入ってる？`,params:()=>[...'0123456789'],a:(s,p)=>s.includes(p)?'はい':'いいえ'},
@@ -464,7 +618,8 @@ function toVote(){S.phase='vote';S.sp.cur=''}
 function checkVotes(){const need=S.sp.order.filter(t=>(S.players.find(p=>p.token===t)||{}).on);if(need.every(t=>S.sp.votes[t]))finishVote()}
 function finishVote(){const c={};S.sp.order.forEach(t=>c[S.players.find(p=>p.token===t).pid]=0);Object.values(S.sp.votes).forEach(pid=>{if(pid in c)c[pid]++});
   const mx=Math.max(...Object.values(c));S.sp.res={count:c,losers:mx>0?Object.keys(c).filter(k=>c[k]===mx):[]};S.phase='sres'}
-function tick(){if(S&&S.phase==='sp'&&Date.now()>=S.sp.endsAt){nextTurn();broadcast()}}
+function tick(){if(S&&S.phase==='sp'&&Date.now()>=S.sp.endsAt){nextTurn();broadcast()}
+  if(S&&S.phase==='wwtalk'&&Date.now()>=S.ww.endsAt){S.phase='wwvote';broadcast()}}
 
 function deal(){
   const ps=S.players.filter(p=>p.on);const need=ps.length*S.perCard;
@@ -492,6 +647,9 @@ let lastPhase='',lastRound=-1;
 function render(){
   const v=view;if(!v)return;
   const num=v.phase==='play'||v.phase==='result',shi=['sp','vote','sres'].includes(v.phase),hbp=['hbset','hb','hbend'].includes(v.phase);
+  const wwp=['wwtalk','wwvote','wwguess','wwres'].includes(v.phase),skp=['skplace','skturn','skbid','skflip','skres','skend'].includes(v.phase);
+  $('ww').classList.toggle('hide',!wwp);$('sk').classList.toggle('hide',!skp);
+  if(wwp||skp){for(const id of ['lobby','play','shitta','hb'])$(id).classList.add('hide');if(wwp)renderWw(v);else renderSk(v);lastPhase=v.phase;lastRound=v.round;return}
   $('hb').classList.toggle('hide',!hbp);if(hbp){$('lobby').classList.add('hide');$('play').classList.add('hide');$('shitta').classList.add('hide');renderHb(v);lastPhase=v.phase;lastRound=v.round;return}
   $('lobby').classList.toggle('hide',v.phase!=='lobby');$('play').classList.toggle('hide',!num);$('shitta').classList.toggle('hide',!shi);
   if(v.phase==='lobby')renderLobby(v);else if(num)renderPlay(v);else renderShitta(v);
@@ -506,15 +664,17 @@ function renderLobby(v){
   const on=v.players.filter(p=>p.on).length;
   $('startBtn').classList.toggle('hide',!v.isHost);$('startBtn').disabled=on<2;
   const seg=(id,items,cur,a)=>{$(id).innerHTML=items.map(([val,lab])=>`<button data-a="${a}" data-v="${val}" class="${cur===val?'on':''}" ${v.isHost?'':'disabled'}>${lab}</button>`).join('')};
-  seg('gameSeg',[['number','お題ナンバー'],['shitta','知ったかぶり'],['hb','数字当て質問']],v.game,'game');
+  seg('gameSeg',[['number','お題ナンバー'],['shitta','知ったかぶり'],['hb','数字当て質問'],['ww','ワードウルフ'],['skull','スカル']],v.game,'game');
+  seg('wwSeg',[[2,'2分'],[3,'3分'],[5,'5分']],v.st.wwMin,'wwMin');$('setWw').classList.toggle('hide',v.game!=='ww');$('setSk').classList.toggle('hide',v.game!=='skull');
   seg('digSeg',[[3,'3桁'],[4,'4桁']],v.st.digits,'digits');$('setHb').classList.toggle('hide',v.game!=='hb');
   seg('secSeg',[[5,'5秒'],[10,'10秒'],[15,'15秒'],[20,'20秒']],v.st.sec,'sec');
   seg('turnSeg',[[1,'1'],[2,'2'],[3,'3'],[4,'4']],v.st.turns,'turns');
   seg('modeSeg',[[0,'全員知らない'],[1,'1人だけ知らない']],v.st.wolf?1:0,'wolf');
   $('modeHelp').textContent=v.st.wolf?'1人以外には言葉の「本当の意味」が見えます。知らない1人はバレないように知ったかぶり！':'誰も意味を知りません。全員アドリブで、一番それっぽく説明できなかった人が負け。';
   $('setShi').classList.toggle('hide',v.game!=='shitta');$('setNum').classList.toggle('hide',v.game!=='number');
-  const minP=v.game==='shitta'?3:2;$('startBtn').disabled=on<minP;
-  if(v.game==='hb'&&on>4){$('lobbyMsg').textContent='数字当て質問は最大4人です。先に入った4人が対戦し、他の人は観戦になります。';}
+  const minP=['shitta','ww','skull'].includes(v.game)?3:2;$('startBtn').disabled=on<minP;
+  if(v.game==='skull'&&on>6){$('lobbyMsg').textContent='スカルは最大6人です。先に入った6人が対戦し、他の人は観戦になります。';}
+  else if(v.game==='hb'&&on>4){$('lobbyMsg').textContent='数字当て質問は最大4人です。先に入った4人が対戦し、他の人は観戦になります。';}
   else $('lobbyMsg').textContent=v.isHost?(on<minP?minP+'人以上集まったら開始できます。':(v.game==='number'?'準備OKなら開始！お題が空ならランダムで決まります。':'準備OKなら開始！話す順番はランダムです。')):'ホストの開始を待っています…';
 }
 $('cardSeg').onclick=e=>{const b=e.target.closest('button');if(b)send({a:'perCard',v:+b.dataset.n})};
@@ -522,7 +682,93 @@ let tTimer;const pushTheme=()=>{clearTimeout(tTimer);tTimer=setTimeout(()=>send(
 ['themeIn','lowIn','highIn'].forEach(id=>$(id).addEventListener('input',pushTheme));
 $('randTheme').onclick=()=>{const t=THEMES[Math.floor(Math.random()*THEMES.length)];$('themeIn').value=t[0];$('lowIn').value=t[1];$('highIn').value=t[2];pushTheme()};
 $('startBtn').onclick=()=>send({a:'start'});
-for(const id of ['gameSeg','secSeg','turnSeg','modeSeg','digSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
+for(const id of ['gameSeg','secSeg','turnSeg','modeSeg','digSeg','wwSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
+
+// ===== ワードウルフ：描画 =====
+let wwEnd=0;
+function renderWw(v){const w=v.ww,P=Object.fromEntries(v.players.map(p=>[p.pid,p]));const nm=pid=>pid===v.myPid?'あなた':((P[pid]||{}).name||'?');
+  const end=v.phase==='wwres';
+  $('wwWordShow').textContent=w.word||'（観戦中）';
+  $('wwNote').textContent=end?`市民のお題：${w.cit}　／　ウルフのお題：${w.wolfWord}`:(w.youWolf?'あなたがウルフでした！':'自分がウルフかどうかは分かりません。お題を直接言わずに話そう！');
+  $('wwTalk').classList.toggle('hide',v.phase!=='wwtalk');
+  if(v.phase==='wwtalk')wwEnd=Date.now()+w.remain;
+  $('wwPl').innerHTML=w.pl.map(pid=>`<span>${esc(nm(pid))}</span>`).join('');
+  $('wwVote').classList.toggle('hide',v.phase!=='wwvote');
+  if(v.phase==='wwvote'){$('wwVoteInfo').textContent=(w.inGame?(w.myVote?`${nm(w.myVote)} に投票しました（変更OK）。`:'自分以外の1人を選んでください。'):'観戦中です。')+`投票済み ${w.votedCount} / ${w.pl.length}`;
+    $('wwVgrid').innerHTML=w.inGame?w.pl.filter(pid=>pid!==v.myPid).map(pid=>`<button data-pid="${pid}" class="${w.myVote===pid?'on':''}">${esc(nm(pid))}</button>`).join(''):''}
+  const g=v.phase==='wwguess';$('wwGuess').classList.toggle('hide',!g);
+  if(g){$('wwGuessHead').textContent=w.youWolf?'見つかった！ 市民のお題を当てれば逆転勝ち':`${nm(w.wolf)} がウルフでした！ 市民のお題を当てられるか…`;
+    $('wwGuessForm').classList.toggle('hide',!w.youWolf);
+    $('wwJudge').innerHTML=w.guess!==null?`<div style="font-weight:800;font-size:20px;width:100%">ウルフの回答：「${esc(w.guess)}」</div>`+(v.isHost?'<button data-j="1" class="y">正解にする</button><button data-j="0" class="sub">不正解にする</button>':'<span class="mute">ホストが判定します</span>'):'<span class="mute">ウルフが考えています…</span>'}
+  $('wwRes').classList.toggle('hide',!end);
+  if(end){const r=w.res,mx=Math.max(1,...Object.values(r.count));
+    $('wwResHead').innerHTML=`<div class="big" style="font-size:clamp(28px,6vw,48px);color:${r.win==='wolf'?'var(--ng)':'var(--ok)'}">${r.win==='wolf'?'ウルフの勝ち':'市民の勝ち'}</div><p style="font-weight:800">${esc(r.why)}　ウルフは <span style="color:var(--ac2)">${esc(nm(w.wolf))}</span></p>`;
+    $('wwTally').innerHTML=Object.entries(r.count).sort((a,b)=>b[1]-a[1]).map(([pid,c])=>`<div class="${pid===w.wolf?'lose':''}"><span>${esc(nm(pid))}</span><i style="width:${Math.max(4,c/mx*100)}%"></i><span>${c}票</span></div>`).join('')}
+  let h='';
+  if(v.isHost){if(v.phase==='wwtalk')h='<button id="wwToVote">投票へ進む</button><button class="sub" id="wwExtend">1分延長</button>';
+    else if(v.phase==='wwvote')h='<button class="sub" id="wwForce">投票を締め切る</button>';
+    else if(end)h='<button id="wwAgain">次のお題で遊ぶ</button>';
+    h+='<button class="sub" id="lobbyBtnW">ロビーへ戻る</button>'}
+  else if(end)h='<span class="mute">ホストの操作を待っています</span>';
+  $('wwActs').innerHTML=h;
+}
+setInterval(()=>{if(!view||view.phase!=='wwtalk')return;const r=Math.max(0,wwEnd-Date.now()),sec=Math.ceil(r/1000);
+  $('wwTimer').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');$('wwTimer').classList.toggle('hot',r<30000)},250);
+$('wwVgrid').onclick=e=>{const b=e.target.closest('button[data-pid]');if(b)send({a:'wwVote',pid:b.dataset.pid})};
+$('wwGuessBtn').onclick=()=>{const t=$('wwGuessIn').value.trim();if(t){send({a:'wwGuess',v:t});$('wwGuessIn').value=''}};
+$('wwGuessIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('wwGuessBtn').click()});
+$('wwJudge').onclick=e=>{const b=e.target.closest('button[data-j]');if(b)send({a:'wwJudge',v:b.dataset.j==='1'})};
+$('wwActs').onclick=e=>{const id=e.target.id;if(id==='wwToVote')send({a:'wwToVote'});else if(id==='wwExtend')send({a:'wwExtend'});else if(id==='wwForce')send({a:'wwForce'});else if(id==='wwAgain')send({a:'start'});else if(id==='lobbyBtnW')send({a:'lobby'})};
+
+// ===== スカル：描画 =====
+function renderSk(v){const k=v.sk,P=Object.fromEntries(v.players.map(p=>[p.pid,p]));const nm=pid=>pid===v.myPid?'あなた':((P[pid]||{}).name||'?');
+  const me=k.me,mp=me>=0?k.ps[me]:null,ph=v.phase,curPid=k.ps[k.turn]&&k.ps[k.turn].pid;const myTurn=mp&&mp.alive&&k.turn===me;
+  // メッセージ
+  let m='';
+  if(ph==='skplace')m=mp&&mp.alive?(mp.n?'みんなが置くのを待っています…':'最初の1枚を伏せて置こう'):'全員が1枚目を置いています';
+  else if(ph==='skturn')m=myTurn?'あなたの番：もう1枚置く？ それとも入札？':`${nm(curPid)} の番（置くか入札か）`;
+  else if(ph==='skbid')m=`現在 ${nm(k.high)} が ${k.bid} 枚 ／ `+(myTurn?'あなたの番：つり上げるかパス':`${nm(curPid)} が考え中`);
+  else if(ph==='skflip')m=(k.chal===v.myPid?`あなたの挑戦！ 光っている人の円盤をクリックしてめくろう`:`${nm(k.chal)} が挑戦中`)+`（${k.got} / ${k.bid} 枚）`;
+  else if(ph==='skres'){const r=k.res;m=r.ok?`${nm(r.chal)} の成功！`:`${nm(r.chal)} は失敗…`+(r.lost?`（失ったのは${r.lost==='s'?'ドクロ':'花'}）`:'')}
+  else if(ph==='skend')m=k.winner===v.myPid?'あなたの勝利！':`${nm(k.winner)} の勝利！`;
+  $('skMsg').textContent=m;$('skMsg').style.color=ph==='skend'?'var(--ac2)':'';
+  // ボード
+  const idx=k.ps.map((_,i)=>i);if(me>0)idx.unshift(...idx.splice(me,1));
+  $('skBoard').innerHTML=idx.map(i=>{const p=k.ps[i];const can=ph==='skflip'&&k.chal===v.myPid&&p.pid!==v.myPid&&p.flip<p.n;
+    let discs='';for(let j=0;j<p.n;j++){const fromTop=p.n-1-j;let cls='disc',lab='';
+      if(fromTop<p.flip){const t=p.shown[fromTop];cls+=' '+t;lab=t==='s'?'ドクロ':'花'}
+      else if(p.mine){const t=p.mine[j];cls+=' mineHid';lab=t==='s'?'ドクロ':'花'}
+      discs+=`<div class="${cls}">${lab}</div>`}
+    const tag=[];if(ph!=='skplace'&&ph!=='skres'&&ph!=='skend'&&k.turn===i&&ph!=='skflip')tag.push('手番');if(p.passed)tag.push('パス');if(k.high===p.pid&&ph==='skbid')tag.push(`入札 ${k.bid}`);if(k.chal===p.pid&&ph==='skflip')tag.push('挑戦者');if(ph==='skplace'&&p.n)tag.push('置いた');
+    return `<div class="skP ${k.turn===i&&['skturn','skbid'].includes(ph)?'turn':''} ${p.alive?'':'dead'} ${p.passed?'pass':''} ${can?'can':''}" ${can?`data-flip="${p.pid}" role="button" tabindex="0"`:''}>
+      <div class="nm">${esc(nm(p.pid))}</div><div class="stars">${'★'.repeat(p.wins)||'☆'}</div>
+      <div class="stack">${discs||'<span class="skInfo">なし</span>'}</div>
+      <div class="skInfo">${p.alive?`手持ち ${p.discs} 枚`:'脱落'}${tag.length?'・'+tag.join('・'):''}</div></div>`}).join('');
+  // 操作
+  const canPlace=mp&&mp.alive&&((ph==='skplace'&&!mp.n)||(ph==='skturn'&&myTurn));
+  const canBid=myTurn&&(ph==='skturn'||ph==='skbid');
+  $('skCtl').classList.toggle('hide',!(canPlace||canBid));
+  if(mp&&mp.hand)$('skHand').textContent=`あなたの円盤：花 ${mp.hand.f} 枚${mp.hand.s?'＋ドクロ1枚':'（ドクロなし）'}　／　手元に残り 花${mp.avail.f}${mp.avail.s?'・ドクロ1':''}`;
+  $('skPlaceRow').classList.toggle('hide',!canPlace);
+  if(mp&&mp.avail){$('skPF').disabled=mp.avail.f<=0;$('skPS').disabled=mp.avail.s<=0;$('skPF').textContent=`花を置く（残り${mp.avail.f}）`}
+  $('skBidBox').classList.toggle('hide',!canBid);
+  if(canBid){const from=ph==='skbid'?k.bid+1:1;$('skBidLbl').textContent=ph==='skbid'?`${k.bid+1}枚以上でつり上げ（場に ${k.total} 枚）`:`入札する：何枚めくれるか（場に ${k.total} 枚）`;
+    let b='';for(let n=from;n<=k.total;n++)b+=`<button data-bid="${n}" class="y">${n}</button>`;$('skBidRow').innerHTML=b||'<span class="mute">これ以上つり上げられません</span>'}
+  $('skPass').classList.toggle('hide',!(ph==='skbid'&&myTurn&&k.high!==v.myPid));
+  $('skLog').innerHTML=k.log.slice().reverse().map(l=>`<li>${esc(l)}</li>`).join('');
+  let a='';
+  if(ph==='skres'&&(v.isHost||k.res.chal===v.myPid))a='<button id="skNextBtn">次のラウンドへ</button>';
+  else if(ph==='skres')a='<span class="mute">次のラウンド待ち…</span>';
+  if(ph==='skend'&&v.isHost)a='<button id="skAgain">もう一戦</button>';
+  if(v.isHost)a+='<button class="sub" id="lobbyBtnS">'+(ph==='skend'?'ロビーへ戻る':'中断してロビーへ')+'</button>';
+  $('skActs').innerHTML=a;
+}
+$('skPF').onclick=()=>send({a:'skPlace',k:'f'});$('skPS').onclick=()=>send({a:'skPlace',k:'s'});
+$('skBidRow').onclick=e=>{const b=e.target.closest('button[data-bid]');if(b)send({a:'skBid',v:+b.dataset.bid})};
+$('skPass').onclick=()=>send({a:'skPass'});
+$('skBoard').onclick=e=>{const c=e.target.closest('[data-flip]');if(c)send({a:'skFlip',pid:c.dataset.flip})};
+$('skBoard').addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest('[data-flip]');if(c)send({a:'skFlip',pid:c.dataset.flip})}});
+$('skActs').onclick=e=>{const id=e.target.id;if(id==='skNextBtn')send({a:'skNext'});else if(id==='skAgain')send({a:'start'});else if(id==='lobbyBtnS')send({a:'lobby'})};
 
 // ===== 数字当て質問：描画 =====
 let memo={},memoRound=-1,hbTab='guess',hbTgt=null;
