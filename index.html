@@ -56,7 +56,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   </div>
   <form id="entryForm" class="panel">
     <h2 style="font-size:24px">あそべるゲーム</h2>
-    <p class="mute" style="margin:0"><b style="color:var(--ac2)">お題ナンバー</b>：1〜100の数字をお題に沿った「キャラや物」で表現して、みんなで小さい順に並べる協力ゲーム。<br><b style="color:var(--ac2)">知ったかぶり</b>：ランダムに作られた謎の言葉を、持ち時間内にそれっぽく説明。最後に投票して「一番わかってなさそうな人」が負け。<br><b style="color:var(--ac2)">数字当て質問</b>（2〜4人）：みんなの秘密の数字を質問と予想で暴き合い、当てられたら脱落。最後まで残った人が勝ち。<br><b style="color:var(--ac2)">ワードウルフ</b>（3人〜）：1人だけ違うお題。話し合って少数派（ウルフ）を投票で見つけよう。<br><b style="color:var(--ac2)">スカル</b>（3〜6人）：花とドクロの円盤を伏せて置き、「何枚めくれるか」を競り合うブラフゲーム。2回成功で勝ち。</p>
+    <p class="mute" style="margin:0"><b style="color:var(--ac2)">お題ナンバー</b>：1〜100の数字をお題に沿った「キャラや物」で表現して、みんなで小さい順に並べる協力ゲーム。<br><b style="color:var(--ac2)">知ったかぶり</b>：ランダムに作られた謎の言葉を、持ち時間内にそれっぽく説明。最後に投票して「一番わかってなさそうな人」が負け。<br><b style="color:var(--ac2)">数字当て質問</b>（2〜4人）：みんなの秘密の数字を質問と予想で暴き合い、当てられたら脱落。最後まで残った人が勝ち。<br><b style="color:var(--ac2)">ワードウルフ</b>（3人〜）：1人だけ違うお題。話し合って少数派（ウルフ）を投票で見つけよう。<br><b style="color:var(--ac2)">スカル</b>（3〜6人）：花とドクロの円盤を伏せて置き、「何枚めくれるか」を競り合うブラフゲーム。2回成功で勝ち。<br><b style="color:var(--ac2)">ウミガメのスープ</b>（2人〜）：出題者だけが答えを知る謎の話。「はい／いいえ」で答えられる質問を重ねて真相を当てよう。</p>
     <label>名前<input id="nameIn" maxlength="12" placeholder="ニックネーム" required></label>
     <button type="button" id="createBtn">部屋を作る（ホスト）</button>
     <div class="row" style="flex-wrap:nowrap"><input id="codeIn" maxlength="4" placeholder="部屋コード4文字" style="text-transform:uppercase"><button type="button" id="joinBtn" class="y" style="flex:none">参加</button></div>
@@ -100,6 +100,10 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
     </div>
     <div id="setSk" class="set hide">
       <div class="mute">全員が「花3枚＋ドクロ1枚」の円盤を持ちます。①全員1枚ずつ伏せて置く ②手番の人は「もう1枚置く」か「何枚めくれるか入札」する ③入札は時計回りにつり上げかパス ④最高入札者は自分の円盤を全部めくってから、他人の一番上を好きにめくる。ドクロが出たら失敗で円盤を1枚失う（全部なくすと脱落）。花だけで入札数をめくれたら成功。2回成功か最後の1人で勝ち。</div>
+    </div>
+    <div id="setUmi" class="set hide">
+      <div><div class="mute">出題者</div><div class="seg" id="umiSeg"></div></div>
+      <div class="mute">出題者だけに答えが見えます。他の人は「はい／いいえ」で答えられる質問を送り、出題者がボタンで答えます。真相が分かったら「これが答えだ！」で解答。出題者が正解と判定したらクリア。問題は全30問、遊んだ問題は同じ部屋では出ません。</div>
     </div>
     <div id="setHb" class="set hide">
       <div><div class="mute">秘密の数字の桁数（同じ数字は使えません）</div><div class="seg" id="digSeg"></div></div>
@@ -361,6 +365,41 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   <div class="actions" id="skActs"></div>
 </section>
 
+<!-- ウミガメのスープ -->
+<style>
+#umi{display:grid;gap:18px}
+.uCard{background:var(--card);color:var(--cink);border-radius:20px;padding:20px 22px;box-shadow:0 12px 30px #0005}
+.uCard .ttl{font-family:"Dela Gothic One";font-size:clamp(22px,4.5vw,32px);margin-bottom:8px}
+.uCard p{margin:0;font-size:18px;line-height:1.7;font-weight:700}
+.uMeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;color:var(--mute)}
+.uAns{background:#3a1030;border:2px solid var(--ng);border-radius:16px;padding:14px 16px}
+.uAns b{color:var(--ng)}
+.uLog{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px;max-height:480px;overflow:auto}
+.uLog li{background:#ffffff12;border-radius:12px;padding:10px 12px;display:grid;gap:6px;overflow-wrap:anywhere}
+.uLog li.solve{border:2px solid var(--ac2)}
+.uLog .who{font-size:13px;color:var(--mute);font-weight:800}
+.chip{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px;background:#ffffff22}
+.chip.yes{background:var(--ok);color:var(--cink)}.chip.no{background:#8a80c0;color:#fff}.chip.imp{background:var(--ac2);color:var(--cink)}.chip.ok{background:var(--ac2);color:var(--cink)}.chip.ng{background:var(--ng);color:#fff}
+.ansBtns{display:flex;gap:6px;flex-wrap:wrap}.ansBtns button{min-height:40px;padding:0 12px;font-size:14px}
+.hints{display:grid;gap:6px}.hints div{background:#ffd23f22;border-left:4px solid var(--ac2);padding:6px 10px;border-radius:6px;font-weight:800}
+</style>
+<section id="umi" class="hide">
+  <div class="uMeta"><span id="uGm"></span><span id="uCount"></span></div>
+  <div class="uCard"><div class="ttl" id="uTitle"></div><p id="uProb"></p></div>
+  <div class="hints" id="uHints"></div>
+  <div class="uAns hide" id="uAns"></div>
+  <div class="panel hide" id="uGmBox" style="display:grid;gap:10px">
+    <div class="row" style="flex-wrap:nowrap"><input id="uHintIn" maxlength="60" placeholder="ヒントを出す（任意）"><button id="uHintBtn" class="sub" style="flex:none">ヒント</button></div>
+    <div class="row"><button id="uReroll" class="sub">別の問題に変える</button><button id="uGiveUp" class="sub">答えを公開して終わる</button></div>
+  </div>
+  <div class="panel hide" id="uAskBox" style="display:grid;gap:10px">
+    <input id="uAskIn" maxlength="80" placeholder="はい／いいえで答えられる質問、または答え">
+    <div class="row"><button id="uAskBtn">質問する</button><button id="uSolveBtn" class="y">これが答えだ！</button></div>
+  </div>
+  <div class="panel"><h2 style="font-size:18px">質問と回答</h2><ul class="uLog" id="uLog"></ul></div>
+  <div class="actions" id="uActs"></div>
+</section>
+
 <p class="mute" style="text-align:center;margin-top:30px">ホストがページを閉じると部屋は終了します。通信はブラウザ同士の直接接続（PeerJS）です。</p>
 </main>
 
@@ -386,51 +425,84 @@ const qs=new URLSearchParams(location.search);if(qs.get('room'))$('codeIn').valu
 let peer=null,isHost=false,hostConn=null,myCode='',view=null;
 // ===== ホスト側の状態 =====
 let S=null;const conns=new Map(); // token -> conn
-function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3,wwMin:3,rank:false,wordMode:'mix'},sp:null,hb:null,ww:null,sk:null}}
+function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3,wwMin:3,rank:false,wordMode:'mix',umiRot:true},sp:null,hb:null,ww:null,sk:null,umi:null,umiUsed:[],umiGm:-1}}
 let pidN=0;const addPlayer=(tk,name)=>S.players.push({token:tk,pid:'p'+(pidN++),name,on:true});
 // ===== 知ったかぶり：言葉と意味のランダム生成 =====
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // 言葉の「語感」と意味の「国・地域」をそろえて生成する
 const r1=a=>a[Math.floor(Math.random()*a.length)];
 const katas=(heads,mids,tails,min,max)=>{let w=r1(heads);const n=min+Math.floor(Math.random()*(max-min+1));for(let i=0;i<n;i++)w+=r1(mids);return (w+r1(tails)).replace(/ーー+/g,'ー').replace(/ッッ+/g,'ッ')};
-const HOW=['冬至の日にだけ登場する','3人以上で楽しむ','結婚式でよく見かける','子どもが最初に覚える','失敗すると縁起が悪いとされる','職人しか正しく扱えない','満月の夜に行うと良いとされる','地元の人しか知らない','年に一度しか作られない','お年寄りに大人気の','雨の日に価値が上がる','左手で扱うのが正式な'];
-const WHAT=['料理','楽器','遊び','おまじない','道具','あいさつ','踊り','保存食','占い','ボードゲーム','髪型','祭り','お菓子','ことわざ','寝具','飲み物','帽子'];
+const CATS={
+ 料理:['祭りの日に大鍋で作る','材料をひと晩寝かせてから作る','骨付き肉をじっくり煮込んだ','残り物を無駄なく使い切るための','旅人をもてなすときに出される'],
+ お菓子:['子どもの誕生日に配られる','焼きたてより一日置いた方がおいしいとされる','中に小さな当たりが一つだけ入っている','お茶と一緒に食べるのが決まりの','結婚式で新郎新婦が配る'],
+ 飲み物:['寒い朝に体を温めるために飲む','祝いの席で最初に回し飲みする','薬草を煮出して作る','年に一度の仕込みの日に作られる'],
+ 踊り:['収穫を祝って村中で踊る','2人1組で輪になって踊る','足踏みの音でリズムを取る','結婚式の最後に全員で踊る'],
+ 遊び:['子どもたちが冬に家の中で遊ぶ','小石を使って2人で遊ぶ','負けた人が歌を一曲歌うのが決まりの','祭りの夜にだけ許される'],
+ 茶道具:['茶会で一番最初に使われる','お茶の色を確かめるために使う','客の人数に合わせて数をそろえる'],
+ 道具:['職人しか正しく扱えない','台所で毎日使われる','漁に出る前に手入れする','親から子へ受け継がれる'],
+ お守り:['玄関に吊るして魔除けにする','旅立つ人に持たせる','子どもの枕元に置く','年に一度新しいものに取り替える'],
+ 楽器:['祭りの行列で鳴らす','木をくり抜いて作る','2人で息を合わせて演奏する','夜明けを知らせるために鳴らされた'],
+ 作法:['客を迎えるときに必ず行う','食事の前に一礼して行う','目上の人に贈り物をするときに行う','新年の最初の日に行う'],
+ 衣服:['祭りのときにだけ身につける','雨や雪をしのぐための','花嫁が身につける','晴れの日のために仕立てる'],
+ 家具:['冬に家族が集まる場所に置かれる','組み立てて持ち運べる','嫁入り道具として作られる'],
+ 健康法:['寝る前に3分だけ行う','朝日を浴びながら行う','深呼吸と組み合わせて行う'],
+ 専門用語:['新人が最初に教わる','会議でよく使われるが正確な意味を知る人は少ない','実験がうまくいったときに使う']
+};
 const STYLES={
  wa:{name:'和風',
-  gen(){if(Math.random()<.5){ // 漢字＋読み
-      const P=[['霧','きり'],['鶴','つる'],['月','つき'],['雪','ゆき'],['狐','きつね'],['竹','たけ'],['桜','さくら'],['雷','かみなり'],['千','ち'],['八','や'],['白','しら'],['黒','くろ'],['玉','たま'],['舞','まい'],['朧','おぼろ'],['蛍','ほたる'],['亀','かめ'],['柳','やなぎ'],['鈴','すず'],['苔','こけ'],['藍','あい'],['松','まつ'],['蓮','はす'],['烏','からす']];
-      const T=[['返し','がえし'],['餅','もち'],['笠','がさ'],['囃子','ばやし'],['結び','むすび'],['流し','ながし'],['寄せ','よせ'],['焼','やき'],['蒸し','むし'],['衣','ごろも'],['膳','ぜん'],['回し','まわし'],['詣で','もうで'],['踊り','おどり'],['巻','まき'],['箪笥','だんす'],['打ち','うち'],['灯籠','どうろう']];
-      const a=r1(P),b=Math.random()<.5?r1(P.filter(x=>x!==a)):null,t=r1(T);return{word:a[0]+(b?b[0]:'')+t[0],reading:a[1]+(b?b[1]:'')+t[1]}}
-    const M='あ い う え お か き く け こ さ し す せ そ た ち つ て と な に ぬ ね の は ひ ふ へ ほ ま み む め も や ゆ よ ら り る れ ろ わ が ぎ ぐ げ ご ざ じ ず ぜ ぞ だ ど ば び ぶ べ ぼ'.split(' ');
-    const T=['まき','ずし','おどり','もち','ざし','ぶし','がえし','ながし','ばやし','むすび','よせ','ごろも','づけ','だま','どり'];
-    let w='';const n=2+Math.floor(Math.random()*2);for(let i=0;i<n;i++)w+=r1(M);return{word:w+r1(T),reading:''}},
-  origin:['江戸時代の','平安時代の','京都の','東北地方に伝わる','漁村に伝わる','明治時代の','大正時代の','奈良の山奥に伝わる','城下町に伝わる','昭和の駄菓子屋で売られていた'],
-  what:['和菓子','作法','舞','郷土料理','お守り','伝統工芸','神事','わらべ歌','着物の柄','茶道具'],
-  how:['お盆にだけ作られる','神社に奉納される','正月に家族でやる','お殿様が好んだ','雨乞いのときに使われた','茶会の最後に出される','嫁入り道具のひとつだった']},
+  gen(cat){const SUF={お菓子:[['餅','もち'],['羊羹','ようかん'],['饅頭','まんじゅう'],['煎餅','せんべい'],['団子','だんご']],料理:[['鍋','なべ'],['焼','やき'],['蒸し','むし'],['汁','じる'],['巻','まき'],['寿司','ずし']],
+      踊り:[['踊り','おどり'],['囃子','ばやし'],['舞','まい']],遊び:[['回し','まわし'],['返し','がえし'],['打ち','うち'],['隠し','かくし']],茶道具:[['匙','さじ'],['盆','ぼん'],['箱','ばこ'],['釜','がま']],
+      お守り:[['結び','むすび'],['札','ふだ'],['鈴','すず']],楽器:[['笛','ぶえ'],['太鼓','だいこ'],['琴','ごと']],作法:[['詣で','もうで'],['流し','ながし'],['寄せ','よせ'],['返し','がえし']],衣服:[['衣','ごろも'],['笠','がさ'],['羽織','ばおり'],['帯','おび']]}[cat]||[['物','もの']];
+    const t=r1(SUF);
+    if(Math.random()<.55){const P=[['霧','きり'],['鶴','つる'],['月','つき'],['雪','ゆき'],['狐','きつね'],['竹','たけ'],['桜','さくら'],['雷','かみなり'],['千','ち'],['八','や'],['白','しら'],['黒','くろ'],['玉','たま'],['朧','おぼろ'],['蛍','ほたる'],['亀','かめ'],['柳','やなぎ'],['苔','こけ'],['藍','あい'],['松','まつ'],['蓮','はす'],['烏','からす'],['紅','べに'],['浪','なみ']];
+      const a=r1(P),b=Math.random()<.4?r1(P.filter(x=>x!==a)):null;return{word:a[0]+(b?b[0]:'')+t[0],reading:a[1]+(b?b[1]:'')+t[1]}}
+    const M='あ い う え お か き く け こ さ し す せ そ た ち つ て と な に ぬ ね の は ひ ふ へ ほ ま み む め も や ゆ よ ら り る れ ろ わ'.split(' ');
+    let w='';const n=2+Math.floor(Math.random()*2);for(let i=0;i<n;i++)w+=r1(M);return{word:w+t[1],reading:''}},
+  origin:['江戸時代の','平安時代の','京都に伝わる','東北地方に伝わる','漁村に伝わる','城下町に伝わる','奈良の山奥に伝わる'],
+  cats:[['和菓子','お菓子'],['郷土料理','料理'],['舞','踊り'],['わらべ遊び','遊び'],['茶道具','茶道具'],['お守り','お守り'],['和楽器','楽器'],['作法','作法'],['着物','衣服']],
+  extra:{お菓子:['お盆にだけ作られる','茶会の最後に出される'],踊り:['神社に奉納される','お盆の夜に輪になって踊る'],お守り:['神社で年に一度だけ授けられる'],作法:['お殿様の前で必ず行われた'],衣服:['嫁入りの日にだけ着る'],料理:['正月に家族そろって食べる']}},
  it:{name:'イタリア風',gen:()=>({word:katas(['ペ','ル','ボ','ガ','フィ','マ','ジョ','ヴァ','ト','カ'],['ル','チ','ラ','ロ','ネ','タ','ッチ','ベ','ン','ディ'],['ーノ','ッティ','ーナ','ッチョ','ローネ','ゼッタ','リーニ','ッツァ'],1,2),reading:''}),
-  origin:['イタリアの','シチリア島の','ローマ帝国時代の','ナポリの','ヴェネツィアの','トスカーナ地方の'],what:['パスタ','チーズ','ジェラート','オペラの技法','ワインの飲み方'],how:['マンマが日曜にだけ作る','ゴンドラの上で楽しむ']},
+  origin:['イタリアの','シチリア島の','ナポリの','ヴェネツィアの','トスカーナ地方の'],
+  cats:[['パスタ料理','料理'],['ドルチェ','お菓子'],['食後酒','飲み物'],['民族舞踊','踊り'],['カード遊び','遊び']],
+  extra:{料理:['マンマが日曜日にだけ作る'],飲み物:['食後に小さなグラスで飲む'],遊び:['広場でおじいさんたちが遊ぶ']}},
  fr:{name:'フランス風',gen:()=>({word:katas(['ブ','ル','ド','ミ','ソ','ヴィ','ジャ','ポ','ク','フ'],['ラ','ン','ソ','ワ','レ','ロ','ボ','ム'],['ーヌ','ェット','ール','ージュ','ソワ','ボー','ティエ','ランス'],1,2),reading:''}),
-  origin:['フランスの','パリの下町の','プロヴァンス地方の','18世紀の宮廷で生まれた','ノルマンディー地方の','ブルゴーニュ地方の'],what:['焼き菓子','ソース','香水','社交ダンス','パン'],how:['貴族の朝食に欠かせなかった','カフェで常連だけが頼む']},
+  origin:['フランスの','パリの下町の','プロヴァンス地方の','18世紀の宮廷で生まれた','ノルマンディー地方の'],
+  cats:[['焼き菓子','お菓子'],['煮込み料理','料理'],['宮廷の作法','作法'],['社交ダンス','踊り'],['帽子','衣服']],
+  extra:{お菓子:['貴族の朝食に欠かせなかった'],作法:['舞踏会の始まりに行う'],料理:['赤ワインでひと晩煮込む']}},
  de:{name:'ドイツ風',gen:()=>({word:katas(['シュ','ブル','ク','ハ','ヴァ','ゲ','ト','フ','ア'],['ル','ト','ン','ツ','ラ','ベ','ガ','ッケ'],['ハイム','ブルク','シュタイン','ガルテン','ツェル','ヴルスト','マイスター','バッハ'],1,1),reading:''}),
-  origin:['ドイツの','バイエルン地方の','黒い森地方の','中世の修道院で生まれた','ベルリンの','アルプスの麓の村の'],what:['ソーセージ','ビールの飲み方','木工品','合唱','パン'],how:['オクトーバーフェストで欠かせない','職人ギルドに伝わる']},
+  origin:['ドイツの','バイエルン地方の','黒い森地方の','中世の修道院で生まれた','アルプスの麓の村の'],
+  cats:[['ソーセージ料理','料理'],['ビール','飲み物'],['木工品','道具'],['民族舞踊','踊り'],['角笛','楽器']],
+  extra:{飲み物:['オクトーバーフェストで欠かせない','修道士が断食の時期に飲んでいた'],道具:['職人ギルドに伝わる'],楽器:['山から山へ合図を送るために吹かれた']}},
  ru:{name:'ロシア・東欧風',gen:()=>({word:katas(['ズ','ボ','ミ','ペ','ド','ヴォ','ス','カ','グ'],['ラ','ト','ロ','ヴ','ニ','チ','ル','ガ'],['ーフカ','スキー','ノフ','ーシャ','ヴィチ','ーニャ','チカ','ーク'],1,2),reading:''}),
-  origin:['ロシアの農村に伝わる','シベリアの','ポーランドの','チェコの','バルト海沿岸の','帝政時代の'],what:['スープ','人形','民族舞踊','冬の遊び','パイ'],how:['真冬に暖炉の前でやる','おばあちゃんから孫に受け継がれる']},
+  origin:['ロシアの農村に伝わる','シベリアの','ポーランドの','チェコの','バルト海沿岸の'],
+  cats:[['スープ','料理'],['民族舞踊','踊り'],['冬の遊び','遊び'],['木の人形','お守り'],['毛皮の帽子','衣服']],
+  extra:{料理:['おばあちゃんから孫に作り方が受け継がれる'],遊び:['凍った湖の上で行う'],衣服:['氷点下30度でも耐えられる']}},
  cn:{name:'中華風',gen:()=>{const S=['チン','ロン','パオ','シャン','フー','タン','メイ','ホン','リン','ジャオ','ウー','ツァイ','ミン','ラオ','ポー','シー'];let w='';const n=2+Math.floor(Math.random()*2);for(let i=0;i<n;i++)w+=r1(S);return{word:w,reading:''}},
-  origin:['中国の','清の時代の','四川省の','唐の時代の','香港の','雲南省の山奥の'],what:['点心','拳法の型','漢方','お茶の淹れ方','京劇の技'],how:['旧正月に欠かせない','皇帝に献上された']},
+  origin:['中国の','清の時代の','四川省の','唐の時代の','香港の','雲南省の山奥の'],
+  cats:[['点心','料理'],['焼き菓子','お菓子'],['お茶の作法','作法'],['カンフーの型','健康法'],['民族楽器','楽器']],
+  extra:{料理:['旧正月に家族で包む'],お菓子:['中秋節に贈り合う'],作法:['皇帝に献上する前に行われた'],健康法:['公園でお年寄りが朝に行う']}},
  es:{name:'スペイン・中南米風',gen:()=>({word:katas(['エス','ペ','ラ','マ','ガ','ト','サ','パ','チ'],['ラ','ン','ル','ナ','ド','リ','カ','ソ'],['ーゴ','リート','ーダ','エスタ','ーニャ','ンチョ','ーロ','ティージャ'],1,2),reading:''}),
-  origin:['スペインの','メキシコの','アンデス山脈の','アルゼンチンの','アンダルシア地方の','カリブ海の島の'],what:['タパス','ギターの弾き方','ダンス','ソース','祭りの衣装'],how:['シエスタのあとに楽しむ','死者の日に飾られる']},
+  origin:['スペインの','メキシコの','アンデス山脈の','アルゼンチンの','アンダルシア地方の'],
+  cats:[['タパス','料理'],['揚げ菓子','お菓子'],['フラメンコの技','踊り'],['民族楽器','楽器'],['祭りの衣装','衣服']],
+  extra:{料理:['夕食前にバルでつまむ'],衣服:['死者の日に身につける'],踊り:['手拍子と足踏みだけで盛り上がる']}},
  no:{name:'北欧風',gen:()=>({word:katas(['ヨ','ス','ク','フ','ビョ','ヴィ','ト','ラ','エ'],['ル','ン','ッケ','ラ','ス','ヴ','ド'],['ヨル','ッケ','スタ','ガルド','リュッゲ','ーラ','ヘイム','ソン'],1,1),reading:''}),
-  origin:['北欧の','スウェーデンの','ノルウェーのフィヨルドの','バイキング時代の','フィンランドの森の','アイスランドの'],what:['家具','パン','サウナの作法','編み物','冬の保存食'],how:['白夜の季節にだけやる','サウナのあとに楽しむ']},
+  origin:['北欧の','スウェーデンの','ノルウェーのフィヨルドの','バイキング時代の','フィンランドの森の'],
+  cats:[['保存食','料理'],['シナモンパン','お菓子'],['サウナの作法','作法'],['家具','家具'],['セーターの編み柄','衣服']],
+  extra:{作法:['サウナのあと湖に飛び込む前に行う'],料理:['長い冬に備えて秋に仕込む'],お菓子:['コーヒー休憩に欠かせない']}},
  en:{name:'イギリス風',gen:()=>({word:katas(['ウィ','ブラ','ハ','チェ','ク','ペ','グ','ロ','ス'],['ン','ル','ド','ル','ッチ','ム','ト'],['ウッド','シャー','トン','ブリッジ','ワース','フォード','ベリー','リー'],1,1),reading:''}),
-  origin:['イギリスの','スコットランドの','ロンドンの','ヴィクトリア朝の','ウェールズの','英国の田舎町の'],what:['紅茶の飲み方','スコーン','パブの遊び','ボードゲーム','帽子'],how:['アフタヌーンティーで出される','執事がこっそりやる']},
+  origin:['イギリスの','スコットランドの','ロンドンの','ヴィクトリア朝の','英国の田舎町の'],
+  cats:[['スコーン','お菓子'],['紅茶の作法','作法'],['パブの遊び','遊び'],['帽子','衣服'],['民謡','踊り']],
+  extra:{作法:['アフタヌーンティーで守られる'],遊び:['パブで常連同士が楽しむ'],衣服:['紳士が雨の日にかぶる']}},
  lab:{name:'無国籍・研究室',gen:()=>({word:katas(['ア','ネ','ゾ','キ','プ','メ','ト','リ','ガ'],['ロ','ネ','ミ','ト','ラ','ジ','ク','ヴ'],['リウム','ネシア','ロジー','トロン','マイト','ゲン','ザード','フィン'],1,2),reading:''}),
-  origin:['理系の研究室で使われる','最近SNSで流行っている','宇宙ステーションで生まれた','とある大学の学食に伝わる','IT企業の社内で使われる'],what:['実験器具','専門用語','健康法','アプリの機能','ボードゲーム'],how:['徹夜明けにやると効く','新人が最初に教わる']}
+  origin:['理系の研究室で使われる','とある大学で生まれた','IT企業の社内で使われる'],
+  cats:[['実験器具','道具'],['専門用語','専門用語'],['健康法','健康法']],
+  extra:{道具:['徹夜明けの実験に欠かせない'],健康法:['在宅ワークの合間に行う']}}
 };
 function genShittaWord(mode){const keys=Object.keys(STYLES);let pool=keys;
   if(mode==='wa')pool=['wa'];else if(mode==='world')pool=keys.filter(k=>k!=='wa'&&k!=='lab');else pool=[...keys,'wa','wa']; // ミックスは和風多め
-  const st=STYLES[r1(pool)],w=st.gen();
-  const what=Math.random()<.6?r1(st.what):r1(WHAT),how=Math.random()<.5?r1(st.how):r1(HOW);
-  return{word:w.word,reading:w.reading,style:st.name,meaning:r1(st.origin)+what+'の一種で、'+how+'もの。'}}
+  const st=STYLES[r1(pool)],[name,cat]=r1(st.cats),w=st.gen(cat);
+  const ex=st.extra[cat]||[],how=ex.length&&Math.random()<.5?r1(ex):r1(CATS[cat]);
+  return{word:w.word,reading:w.reading,style:st.name,meaning:r1(st.origin)+name+'の一種で、'+how+'もの。'}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 function getName(){const n=$('nameIn').value.trim();if(!n){$('entryMsg').textContent='名前を入れてください';return null}try{localStorage.setItem('odai_name',n)}catch(e){}return n}
@@ -503,6 +575,10 @@ function viewFor(tk){const v=JSON.parse(JSON.stringify(S));
       ps:k.pl.map(t=>{const st=k.stack[t],h=k.hand[t],own=t===tk;
         return{pid:pidOf(t),alive:skAlive(t),wins:k.wins[t],discs:h.f+h.s,passed:!!k.passed[t],n:st.length,flip:k.flip[t],
           shown:st.slice(st.length-k.flip[t]).reverse(),mine:own?st.slice():null,hand:own?{f:h.f,s:h.s}:null,avail:own?skAvail(t):null}})}}
+  delete v.umiUsed;
+  if(v.umi){const u=S.umi,end=v.phase==='umiend',isGm=tk===u.gm,q=UMI[u.q];
+    v.umi={gm:pidOf(u.gm),isGm,title:q[0],prob:q[1],ans:(isGm||end)?q[2]:null,num:u.q+1,hints:u.hints,solved:u.solved?pidOf(u.solved):null,giveup:u.giveup,
+      log:u.log.map(e=>({id:e.id,by:pidOf(e.by),kind:e.kind,text:e.text,ans:e.ans}))}}
   v.isHost=tk===token;return v}
 function broadcast(){for(const [tk,c] of conns)try{c.send({t:'state',s:viewFor(tk)})}catch(e){}view=viewFor(token);render()}
 
@@ -522,6 +598,7 @@ function act(tk,d){
   else if(['secret','answer','ask','auto','guess'].includes(d.a)){if(!hbAct(tk,d))return}
   else if(String(d.a).startsWith('ww')&&d.a!=='wwMin'){if(!wwAct(tk,d))return}
   else if(String(d.a).startsWith('sk')){if(!skAct(tk,d))return}
+  else if(String(d.a).startsWith('umi')&&d.a!=='umiRot'){if(!umiAct(tk,d))return}
   else if(tk===token)hostAct(d);
   else return;
   broadcast();
@@ -529,7 +606,8 @@ function act(tk,d){
 function hostAct(d){
   if(d.a==='perCard'&&S.phase==='lobby')S.perCard=Math.max(1,Math.min(5,d.v|0));
   else if(d.a==='theme'){S.theme=String(d.theme||'').slice(0,40);S.low=String(d.low||'').slice(0,12);S.high=String(d.high||'').slice(0,12)}
-  else if(d.a==='game'&&S.phase==='lobby'&&['number','shitta','hb','ww','skull'].includes(d.v))S.game=d.v;
+  else if(d.a==='game'&&S.phase==='lobby'&&['number','shitta','hb','ww','skull','umi'].includes(d.v))S.game=d.v;
+  else if(d.a==='umiRot'&&S.phase==='lobby')S.st.umiRot=!!d.v;
   else if(d.a==='wwMin'&&S.phase==='lobby')S.st.wwMin=[2,3,5].includes(d.v)?d.v:3;
   else if(d.a==='digits'&&S.phase==='lobby')S.st.digits=d.v===4?4:3;
   else if(d.a==='sec'&&S.phase==='lobby')S.st.sec=Math.max(5,Math.min(60,d.v|0));
@@ -538,11 +616,11 @@ function hostAct(d){
   else if(d.a==='judge'&&S.phase==='lobby')S.st.rank=!!d.v;
   else if(d.a==='wordMode'&&S.phase==='lobby')S.st.wordMode=['mix','wa','world'][d.v]||'mix';
   else if(d.a==='forceRank'&&S.phase==='rank')finishRank();
-  else if(d.a==='start'){if(S.game==='shitta')startShitta();else if(S.game==='hb')startHb();else if(S.game==='ww')startWw();else if(S.game==='skull')startSk();else deal()}
+  else if(d.a==='start'){if(S.game==='shitta')startShitta();else if(S.game==='hb')startHb();else if(S.game==='ww')startWw();else if(S.game==='skull')startSk();else if(S.game==='umi')startUmi();else deal()}
   else if(d.a==='forceVote'&&S.phase==='vote')finishVote();
   else if(d.a==='hbSkip')hbSkip();
   else if(d.a==='reveal'&&S.phase==='play')reveal();
-  else if(d.a==='lobby'){S.phase='lobby';S.cards={};S.line=[];S.result=null;S.sp=null;S.hb=null;S.ww=null;S.sk=null}
+  else if(d.a==='lobby'){S.phase='lobby';S.cards={};S.line=[];S.result=null;S.sp=null;S.hb=null;S.ww=null;S.sk=null;S.umi=null}
 }
 // ===== ワードウルフ：進行 =====
 const WW=[['うどん','そば'],['犬','猫'],['コーヒー','紅茶'],['海','プール'],['ラーメン','つけ麺'],['カレー','シチュー'],['野球','ソフトボール'],['新幹線','飛行機'],
@@ -609,6 +687,52 @@ function skAct(tk,d){const k=S.sk;if(!k)return false;const me=k.pl.indexOf(tk);
     const st=k.stack[t];if(k.flip[t]>=st.length)return false;const disc=st[st.length-1-k.flip[t]];k.flip[t]++;
     skLog(`${skName(tk)} が ${skName(t)} の円盤をめくった：${disc==='s'?'ドクロ！':'花'}`);
     if(disc==='s'){skFail(tk,t);return true}k.got++;if(k.got>=k.bid)skWin(tk);return true}
+  return false}
+
+// ===== ウミガメのスープ：問題と進行 =====
+const UMI=[
+['エレベーターの男','男はマンションの10階に住んでいる。毎朝エレベーターで1階まで降りるが、帰りはいつも7階で降りて、残りは階段で上る。ただし雨の日だけは10階まで直接エレベーターで帰る。なぜ？','男は背が低く、10階のボタンに手が届かない（7階までなら届く）。雨の日は持っている傘でボタンを押せるので、10階まで行ける。'],
+['眠れない夜の電話','ホテルに泊まった男は、なかなか眠れずにいた。隣の部屋に電話をかけ、相手が出ると何も言わずに切った。そのあと男はすぐにぐっすり眠れた。なぜ？','隣の部屋の客のいびきがうるさくて眠れなかった。電話で起こしたことで、いびきが止まっているうちに眠ることができた。'],
+['砂漠のマッチ','砂漠の真ん中で、男が倒れていた。手には火のついていない短いマッチを1本握っている。周りに足跡は一つもない。何があった？','男は数人で気球に乗っていたが、気球が落ちかけた。誰か1人が飛び降りなければならず、マッチでくじ引きをした。短いマッチを引いたのがこの男だった。'],
+['床の上の二人','部屋の床に、割れたガラスと水たまりがあり、その中でジョンとメアリーが動かなくなっていた。誰も殺していないし、事件でもない。何があった？','ジョンとメアリーは金魚。猫が金魚鉢を倒して割ってしまった。'],
+['お礼を言った客','男がバーに入り「水を一杯ください」と頼んだ。するとバーテンダーはカウンターの下から大きな音のおもちゃを取り出し、男の耳元で鳴らした。男は「ありがとう」と言って、水を飲まずに帰った。なぜ？','男はしゃっくりが止まらなくて困っていた。水を頼んだ理由を察したバーテンダーが驚かせて、しゃっくりを止めてくれた。'],
+['同じ誕生日の二人','二人は同じ両親から、同じ年の同じ日に生まれた。顔もよく似ている。でも二人は双子ではない。なぜ？','二人は三つ子のうちの二人だから。'],
+['真っ暗な部屋の読書','女は真っ暗な部屋で、明かりもつけずに分厚い本を夢中で読んでいた。目は悪くないし、特別な道具も使っていない。どういうこと？','読んでいたのは点字の本。指で読むので明かりはいらない。'],
+['ほめられた「0」','少年は「0」という結果を聞いて、家族からとてもほめられ、ごほうびまでもらった。テストの点数ではない。何の結果？','歯医者さんの検診での虫歯の数が0本だった。'],
+['濡れなかった髪','雨の中、男は傘も帽子もフードもなく30分歩いた。服はびしょ濡れになったのに、髪の毛は1本も濡れなかった。なぜ？','男はスキンヘッドで、髪の毛が1本もなかったから。'],
+['消えた雪だるま','子どもが庭に作った雪だるま。翌日の昼、そこにはニンジンと石ころとバケツだけが残っていた。誰も触っていない。何があった？','暖かい日差しで雪だるまが溶けてしまった。'],
+['最上階の涙','男は港の見える建物の階段を最上階まで駆け上がり、窓の外を見たとたん泣き崩れた。悪い知らせを受けたわけではない。何があった？','嵐で行方が分からなくなっていた息子の船が、無事に港へ帰ってくるのが見えた。うれし涙だった。'],
+['破産した男','男は自分の車を押してホテルの前まで行き、止まったとたん「破産だ…」とつぶやいた。何があった？','男はボードゲーム（モノポリーのような不動産ゲーム）で遊んでいた。車のコマを進めたら、高いホテルが建ったマスに止まって、払えなくなった。'],
+['橋の上で待つ車','男は橋の上で車を止め、10分間じっと待った。信号もないし、渋滞でも事故でもない。なぜ？','その橋は跳ね橋で、大きな船を通すために橋が上がっていた。'],
+['写真の男','男は1枚の写真を見ながら言った。「私には兄弟も姉妹もいない。だが、この男の父親は、私の父親の息子だ」。写真に写っているのは誰？','男自身の息子。「私の父の息子」＝男自身なので、写真の人物の父親は男自身ということになる。'],
+['読まない新聞','男は毎朝届く新聞を一度も読まず、そのまま古紙として束ねている。それでも新聞の契約をやめようとしない。なぜ？','その地域の新聞配達をしているのが男の息子で、少しでも応援したいから契約を続けている。'],
+['鳴らない電話','女は夜中に何度も電話を見て、一度も鳴っていないことを確認すると、ほっとして眠りについた。誰かからの連絡を待っていたわけではない。なぜ？','女は病院のお医者さんで、その夜は呼び出し当番だった。電話が鳴らない＝担当の患者さんたちに何も起きていない、ということだから安心した。'],
+['窓から投げた手袋','男は駅のホームで手袋を片方落とした。拾う前に電車が動き出してしまったので、男はもう片方の手袋も窓から投げ捨てた。なぜ？','片方だけでは誰も使えないが、両方そろっていれば、拾った人が使えるから。'],
+['寝坊しても間に合う','男は目覚ましが鳴らず、いつもより3時間も寝坊した。それでも会社の始業時間に少しも遅れなかった。祝日でも休みでもない。なぜ？','男は夜勤の仕事をしていて、始業は夜の10時。3時間寝坊しても、起きたのはまだ昼過ぎだった。'],
+['増えた乗客','バスに10人の乗客が乗っていた。次のバス停までの間、誰も乗らず誰も降りなかったのに、乗客は11人になった。なぜ？','バスの中で赤ちゃんが生まれた。'],
+['晴れの日の傘','女は雲一つない晴れた日に限って、必ず傘を持って出かける。雨の日には持っていかない。なぜ？','その傘は日傘。強い日差しから肌を守るため。雨の日は日差しがないので必要ない。'],
+['5文字の知らせ','男はたった5文字だけ書かれた知らせを受け取り、泣いて喜んだ。何と書いてあった？','「サクラサク」。大学に合格したことを知らせる電報だった。'],
+['30階からの転落','窓ふきの男が、30階建てのビルの窓から落ちた。しかし男はかすり傷ひとつ負わなかった。なぜ？','男が落ちたのは1階の窓（室内側）からだったから。'],
+['すり替えられたコーヒー','男は喫茶店で「コーヒーにハエが入っている」と文句を言い、新しいものに替えてもらった。一口飲んだとたん「これはさっきのコーヒーじゃないか！」と怒った。なぜ分かった？','最初のコーヒーにはもう砂糖を入れていた。替えてもらったはずのコーヒーが甘かったので、ハエを取り出しただけの同じコーヒーだと分かった。'],
+['金曜日に来た男','男は金曜日に町へやってきて、3日間泊まり、金曜日に帰っていった。どういうこと？','男が乗ってきた馬の名前が「金曜日」だった。'],
+['空っぽの檻','動物園で、一番人気のない場所に大行列ができていた。檻の中には動物が1匹もいない。何があった？','檻の中には大きな鏡が置かれていて「地球で一番危険な動物」という看板があった。のぞいた人が自分の姿を見る仕掛けが話題になった。'],
+['雪の前の買い物','男は「明日は大雪」という予報を聞いて、スーパーで塩を大量に買い込んだ。料理には使わない。なぜ？','家の前の坂道や駐車場に撒いて、雪や路面の凍結を防ぐため。'],
+['手術できない医者','少年がけがをして病院に運ばれた。外科医は少年を見て「この子は私の息子です。私には手術できません」と言った。外科医は少年の父親ではない。どういうこと？','外科医は少年の母親だった。'],
+['怒鳴られて笑顔','女が男を大声で怒鳴りつけた。すると男はにっこり笑って「いいね、もっと！」と言った。どういうこと？','男はお芝居の演出家で、女は役者。怒鳴るシーンの稽古で、迫力のある演技に満足していた。'],
+['昼前に帰った漁師','漁師はその日、朝早く海へ出たが、昼前には港へ戻ってしまった。天気は良く、船の故障でも体調不良でもない。なぜ？','大漁で、船にこれ以上魚が積めなくなったから。'],
+['拍手のない拍手喝采','コンサートの最後、観客は誰一人として手を叩かなかった。それでも演奏者たちは大満足だった。なぜ？','観客は耳の聞こえない人たちで、両手を上げてひらひら振る「手話の拍手」で大喝采を送っていた。']
+];
+function umiPick(){const left=UMI.map((_,i)=>i).filter(i=>!S.umiUsed.includes(i));const pool=left.length?left:UMI.map((_,i)=>i);if(!left.length)S.umiUsed=[];const q=pick(pool);S.umiUsed.push(q);return q}
+function startUmi(){const ps=S.players.filter(p=>p.on);let gm;
+  if(S.st.umiRot){S.umiGm=(S.umiGm+1)%ps.length;gm=ps[S.umiGm].token}else gm=S.players[0].token;
+  S.umi={gm,q:umiPick(),log:[],hints:[],solved:null,giveup:false,nid:0};S.phase='umi';S.round++}
+function umiAct(tk,d){const u=S.umi;if(!u)return false;const gm=tk===u.gm;
+  if(d.a==='umiAsk'&&S.phase==='umi'&&!gm){const t=String(d.v||'').trim().slice(0,80);if(!t)return false;u.log.push({id:++u.nid,by:tk,kind:d.k==='solve'?'solve':'q',text:t,ans:null});return true}
+  if(d.a==='umiAns'&&S.phase==='umi'&&gm){const e=u.log.find(x=>x.id===d.id);if(!e||e.ans)return false;const ok=e.kind==='solve'?['正解！','おしい！','不正解']:['はい','いいえ','関係ない','はい（重要！）','わからない'];
+    if(!ok.includes(d.v))return false;e.ans=d.v;if(e.kind==='solve'&&d.v==='正解！'){u.solved=e.by;S.phase='umiend'}return true}
+  if(d.a==='umiHint'&&S.phase==='umi'&&gm){const t=String(d.v||'').trim().slice(0,60);if(!t)return false;u.hints.push(t);return true}
+  if(d.a==='umiReroll'&&S.phase==='umi'&&gm){u.q=umiPick();u.log=[];u.hints=[];return true}
+  if(d.a==='umiGiveUp'&&S.phase==='umi'&&(gm||tk===token)){u.giveup=true;S.phase='umiend';return true}
   return false}
 
 // ===== 数字当て質問：進行 =====
@@ -706,6 +830,8 @@ let lastPhase='',lastRound=-1;
 function render(){
   const v=view;if(!v)return;
   const num=v.phase==='play'||v.phase==='result',shi=['sp','vote','rank','sres'].includes(v.phase),hbp=['hbset','hb','hbend'].includes(v.phase);
+  const ump=['umi','umiend'].includes(v.phase);$('umi').classList.toggle('hide',!ump);
+  if(ump){for(const id of ['lobby','play','shitta','hb','ww','sk'])$(id).classList.add('hide');renderUmi(v);lastPhase=v.phase;lastRound=v.round;return}
   const wwp=['wwtalk','wwvote','wwguess','wwres'].includes(v.phase),skp=['skplace','skturn','skbid','skflip','skres','skend'].includes(v.phase);
   $('ww').classList.toggle('hide',!wwp);$('sk').classList.toggle('hide',!skp);
   if(wwp||skp){for(const id of ['lobby','play','shitta','hb'])$(id).classList.add('hide');if(wwp)renderWw(v);else renderSk(v);lastPhase=v.phase;lastRound=v.round;return}
@@ -723,7 +849,8 @@ function renderLobby(v){
   const on=v.players.filter(p=>p.on).length;
   $('startBtn').classList.toggle('hide',!v.isHost);$('startBtn').disabled=on<2;
   const seg=(id,items,cur,a)=>{$(id).innerHTML=items.map(([val,lab])=>`<button data-a="${a}" data-v="${val}" class="${cur===val?'on':''}" ${v.isHost?'':'disabled'}>${lab}</button>`).join('')};
-  seg('gameSeg',[['number','お題ナンバー'],['shitta','知ったかぶり'],['hb','数字当て質問'],['ww','ワードウルフ'],['skull','スカル']],v.game,'game');
+  seg('gameSeg',[['number','お題ナンバー'],['shitta','知ったかぶり'],['hb','数字当て質問'],['ww','ワードウルフ'],['skull','スカル'],['umi','ウミガメのスープ']],v.game,'game');
+  seg('umiSeg',[[1,'順番に交代'],[0,'ホスト固定']],v.st.umiRot?1:0,'umiRot');$('setUmi').classList.toggle('hide',v.game!=='umi');
   seg('wwSeg',[[2,'2分'],[3,'3分'],[5,'5分']],v.st.wwMin,'wwMin');$('setWw').classList.toggle('hide',v.game!=='ww');$('setSk').classList.toggle('hide',v.game!=='skull');
   seg('digSeg',[[3,'3桁'],[4,'4桁']],v.st.digits,'digits');$('setHb').classList.toggle('hide',v.game!=='hb');
   seg('secSeg',[[5,'5秒'],[10,'10秒'],[15,'15秒'],[20,'20秒']],v.st.sec,'sec');
@@ -744,7 +871,35 @@ let tTimer;const pushTheme=()=>{clearTimeout(tTimer);tTimer=setTimeout(()=>send(
 ['themeIn','lowIn','highIn'].forEach(id=>$(id).addEventListener('input',pushTheme));
 $('randTheme').onclick=()=>{const t=THEMES[Math.floor(Math.random()*THEMES.length)];$('themeIn').value=t[0];$('lowIn').value=t[1];$('highIn').value=t[2];pushTheme()};
 $('startBtn').onclick=()=>send({a:'start'});
-for(const id of ['gameSeg','secSeg','turnSeg','modeSeg','judgeSeg','wmSeg','digSeg','wwSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
+for(const id of ['gameSeg','secSeg','turnSeg','modeSeg','judgeSeg','wmSeg','digSeg','wwSeg','umiSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
+
+// ===== ウミガメのスープ：描画 =====
+function renderUmi(v){const u=v.umi,P=Object.fromEntries(v.players.map(p=>[p.pid,p]));const nm=pid=>pid===v.myPid?'あなた':((P[pid]||{}).name||'?');
+  const end=v.phase==='umiend';
+  $('uGm').textContent=`出題者：${nm(u.gm)}　｜　第${u.num}問`;
+  const qn=u.log.filter(e=>e.kind==='q').length;$('uCount').textContent=`質問 ${qn} 回・解答 ${u.log.length-qn} 回`;
+  $('uTitle').textContent=u.title;$('uProb').textContent=u.prob;
+  $('uHints').innerHTML=u.hints.map((h,i)=>`<div>ヒント${i+1}：${esc(h)}</div>`).join('');
+  $('uAns').classList.toggle('hide',!u.ans);
+  if(u.ans){let head=end?(u.solved?`<b style="color:var(--ac2)">${esc(nm(u.solved))} が正解！</b><br>`:(u.giveup?'<b>答えを公開しました</b><br>':'')):'<b>答え（出題者のあなたにだけ見えています）</b><br>';
+    $('uAns').innerHTML=head+`<span style="font-weight:800;font-size:17px">${esc(u.ans)}</span>`;$('uAns').style.borderColor=end?'var(--ac2)':'';}
+  $('uGmBox').classList.toggle('hide',!(u.isGm&&!end));
+  $('uAskBox').classList.toggle('hide',u.isGm||end||!v.players.find(p=>p.me));
+  const cls=a=>a==='はい'?'yes':a==='いいえ'?'no':a==='はい（重要！）'?'imp':a==='正解！'?'ok':a==='不正解'?'ng':a==='おしい！'?'imp':'';
+  $('uLog').innerHTML=u.log.length?u.log.slice().reverse().map(e=>{
+    const btns=!e.ans&&u.isGm&&!end?`<div class="ansBtns">${(e.kind==='solve'?['正解！','おしい！','不正解']:['はい','いいえ','関係ない','はい（重要！）','わからない']).map(a=>`<button data-uid="${e.id}" data-ua="${a}" class="${a==='はい'||a==='正解！'?'':'sub'}">${a}</button>`).join('')}</div>`:'';
+    return `<li class="${e.kind==='solve'?'solve':''}"><span class="who">${esc(nm(e.by))}${e.kind==='solve'?'（解答）':''}</span><span>${esc(e.text)}</span>${e.ans?`<span><span class="chip ${cls(e.ans)}">${esc(e.ans)}</span></span>`:(btns||'<span class="mute">回答待ち…</span>')}</li>`}).join(''):'<li class="mute">まだ質問はありません。「はい／いいえ」で答えられる質問をしてみよう</li>';
+  let a='';if(end&&v.isHost)a='<button id="uNext">次の問題へ</button>';else if(end)a='<span class="mute">ホストの操作を待っています</span>';
+  if(v.isHost)a+='<button class="sub" id="lobbyBtnU">'+(end?'ロビーへ戻る':'中断してロビーへ')+'</button>';
+  $('uActs').innerHTML=a;
+}
+$('uLog').onclick=e=>{const b=e.target.closest('button[data-uid]');if(b)send({a:'umiAns',id:+b.dataset.uid,v:b.dataset.ua})};
+$('uAskBtn').onclick=()=>{const t=$('uAskIn').value.trim();if(t){send({a:'umiAsk',v:t,k:'q'});$('uAskIn').value=''}};
+$('uSolveBtn').onclick=()=>{const t=$('uAskIn').value.trim();if(t){send({a:'umiAsk',v:t,k:'solve'});$('uAskIn').value=''}};
+$('uAskIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('uAskBtn').click()});
+$('uHintBtn').onclick=()=>{const t=$('uHintIn').value.trim();if(t){send({a:'umiHint',v:t});$('uHintIn').value=''}};
+$('uReroll').onclick=()=>send({a:'umiReroll'});$('uGiveUp').onclick=()=>send({a:'umiGiveUp'});
+$('uActs').onclick=e=>{const id=e.target.id;if(id==='uNext')send({a:'start'});else if(id==='lobbyBtnU')send({a:'lobby'})};
 
 // ===== ワードウルフ：描画 =====
 let wwEnd=0;
