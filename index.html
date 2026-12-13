@@ -56,7 +56,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   </div>
   <form id="entryForm" class="panel">
     <h2 style="font-size:24px">あそべるゲーム</h2>
-    <p class="mute" style="margin:0"><b style="color:var(--ac2)">お題ナンバー</b>：1〜100の数字をお題に沿った「キャラや物」で表現して、みんなで小さい順に並べる協力ゲーム。<br><b style="color:var(--ac2)">知ったかぶり</b>：ランダムに作られた謎の言葉を、持ち時間内にそれっぽく説明。最後に投票して「一番わかってなさそうな人」が負け。<br><b style="color:var(--ac2)">数字当て質問</b>（2〜4人）：みんなの秘密の数字を質問と予想で暴き合い、当てられたら脱落。最後まで残った人が勝ち。<br><b style="color:var(--ac2)">ワードウルフ</b>（3人〜）：1人だけ違うお題。話し合って少数派（ウルフ）を投票で見つけよう。<br><b style="color:var(--ac2)">スカル</b>（3〜6人）：花とドクロの円盤を伏せて置き、「何枚めくれるか」を競り合うブラフゲーム。2回成功で勝ち。<br><b style="color:var(--ac2)">ウミガメのスープ</b>（2人〜）：出題者だけが答えを知る謎の話。「はい／いいえ」で答えられる質問を重ねて真相を当てよう。</p>
+    <p class="mute" style="margin:0"><b style="color:var(--ac2)">お題ナンバー</b>：1〜100の数字をお題に沿った「キャラや物」で表現して、みんなで小さい順に並べる協力ゲーム。<br><b style="color:var(--ac2)">知ったかぶり</b>：ランダムに作られた謎の言葉を、持ち時間内にそれっぽく説明。最後に投票して「一番わかってなさそうな人」が負け。<br><b style="color:var(--ac2)">数字当て質問</b>（2〜4人）：みんなの秘密の数字を質問と予想で暴き合い、当てられたら脱落。最後まで残った人が勝ち。<br><b style="color:var(--ac2)">ワードウルフ</b>（3人〜）：1人だけ違うお題。話し合って少数派（ウルフ）を投票で見つけよう。<br><b style="color:var(--ac2)">スカル</b>（3〜6人）：花とドクロの円盤を伏せて置き、「何枚めくれるか」を競り合うブラフゲーム。2回成功で勝ち。<br><b style="color:var(--ac2)">ウミガメのスープ</b>（2人〜）：出題者だけが答えを知る謎の話。「はい／いいえ」で答えられる質問を重ねて真相を当てよう。<br><b style="color:var(--ac2)">〇〇といえば</b>（3人〜）：「夏といえば？」に全員で同時に答えて、みんなとそろえば得点。</p>
     <label>名前<input id="nameIn" maxlength="12" placeholder="ニックネーム" required></label>
     <button type="button" id="createBtn">部屋を作る（ホスト）</button>
     <div class="row" style="flex-wrap:nowrap"><input id="codeIn" maxlength="4" placeholder="部屋コード4文字" style="text-transform:uppercase"><button type="button" id="joinBtn" class="y" style="flex:none">参加</button></div>
@@ -104,6 +104,9 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
     <div id="setUmi" class="set hide">
       <div><div class="mute">出題者</div><div class="seg" id="umiSeg"></div></div>
       <div class="mute">出題者だけに答えが見えます。他の人は「はい／いいえ」で答えられる質問を送り、出題者がボタンで答えます。真相が分かったら「これが答えだ！」で解答。出題者が正解と判定したらクリア。問題は全30問、遊んだ問題は同じ部屋では出ません。</div>
+    </div>
+    <div id="setIwa" class="set hide">
+      <div class="mute">お題に全員が同時に答えます（答えは発表まで他の人に見えません）。同じ答えだった人数ぶん得点：自分以外に2人そろえば2点。表記ゆれ（「スイカ」と「すいか」など）は自動でまとめ、それ以外はホストがタップでまとめられます。全員一致なら全員にボーナス3点。</div>
     </div>
     <div id="setHb" class="set hide">
       <div><div class="mute">秘密の数字の桁数（同じ数字は使えません）</div><div class="seg" id="digSeg"></div></div>
@@ -400,6 +403,33 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   <div class="actions" id="uActs"></div>
 </section>
 
+<!-- 〇〇といえば -->
+<style>
+#iwa{display:grid;gap:18px}
+.iwaQ{text-align:center}
+.iwaQ .big{font-size:clamp(34px,8vw,64px);color:var(--ac2);margin:6px 0}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.grp{background:var(--card);color:var(--cink);border-radius:16px;padding:12px 14px;display:grid;gap:6px;border:3px solid transparent}
+.grp.sel{border-color:var(--ac)}.grp.pick{cursor:pointer}
+.grp .lab{font-family:"Dela Gothic One";font-size:24px;overflow-wrap:anywhere}
+.grp .mem{font-size:14px;font-weight:800;color:#6b5fb0}
+.grp .pts{font-weight:800;color:var(--ac)}
+.score{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.score li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;background:#ffffff12;border-radius:10px;padding:8px 12px;font-weight:800}
+.score li .plus{color:var(--ok)}
+</style>
+<section id="iwa" class="hide">
+  <div class="iwaQ"><div class="mute" id="iwaRound"></div><div class="big" id="iwaPrompt"></div><div class="mute">みんなと同じ答えを狙おう！</div></div>
+  <div class="panel hide" id="iwaIn" style="display:grid;gap:10px">
+    <div class="row" style="flex-wrap:nowrap"><input id="iwaText" maxlength="20" placeholder="あなたの答え"><button id="iwaBtn" class="y" style="flex:none">決定</button></div>
+    <div class="mute" id="iwaMine"></div>
+  </div>
+  <div class="panel" id="iwaWait"><div class="mute" id="iwaStatus"></div><div class="pills" id="iwaPl" style="margin-top:8px"></div></div>
+  <div class="hide" id="iwaRes"><div class="mute" id="iwaMergeHelp" style="margin-bottom:8px"></div><div class="groups" id="iwaGroups"></div></div>
+  <div class="panel"><h2 style="font-size:18px">得点</h2><ul class="score" id="iwaScore"></ul></div>
+  <div class="actions" id="iwaActs"></div>
+</section>
+
 <p class="mute" style="text-align:center;margin-top:30px">ホストがページを閉じると部屋は終了します。通信はブラウザ同士の直接接続（PeerJS）です。</p>
 </main>
 
@@ -425,7 +455,7 @@ const qs=new URLSearchParams(location.search);if(qs.get('room'))$('codeIn').valu
 let peer=null,isHost=false,hostConn=null,myCode='',view=null;
 // ===== ホスト側の状態 =====
 let S=null;const conns=new Map(); // token -> conn
-function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3,wwMin:3,rank:false,wordMode:'mix',umiRot:true},sp:null,hb:null,ww:null,sk:null,umi:null,umiUsed:[],umiGm:-1}}
+function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3,wwMin:3,rank:false,wordMode:'mix',umiRot:true},sp:null,hb:null,ww:null,sk:null,umi:null,umiUsed:[],umiGm:-1,iwa:null,iwaScore:{},iwaUsed:[]}}
 let pidN=0;const addPlayer=(tk,name)=>S.players.push({token:tk,pid:'p'+(pidN++),name,on:true});
 // ===== 知ったかぶり：言葉と意味のランダム生成 =====
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -541,7 +571,7 @@ function onClientConn(c){
       broadcast()}
     else if(d.t==='act'&&c._tk)act(c._tk,d);
   });
-  c.on('close',()=>{if(c._tk&&conns.get(c._tk)===c){conns.delete(c._tk);const p=S.players.find(p=>p.token===c._tk);if(p)p.on=false;if(S.phase==='vote')checkVotes();if(S.phase==='rank')checkRanks();if(S.phase==='wwvote')wwCheck();broadcast()}});
+  c.on('close',()=>{if(c._tk&&conns.get(c._tk)===c){conns.delete(c._tk);const p=S.players.find(p=>p.token===c._tk);if(p)p.on=false;if(S.phase==='vote')checkVotes();if(S.phase==='rank')checkRanks();if(S.phase==='wwvote')wwCheck();if(S.phase==='iwa')iwaCheck();broadcast()}});
 }
 function viewFor(tk){const v=JSON.parse(JSON.stringify(S));
   if(v.phase==='play')for(const id in v.cards)if(v.cards[id].turn>S.turnNo)delete v.cards[id];
@@ -575,7 +605,11 @@ function viewFor(tk){const v=JSON.parse(JSON.stringify(S));
       ps:k.pl.map(t=>{const st=k.stack[t],h=k.hand[t],own=t===tk;
         return{pid:pidOf(t),alive:skAlive(t),wins:k.wins[t],discs:h.f+h.s,passed:!!k.passed[t],n:st.length,flip:k.flip[t],
           shown:st.slice(st.length-k.flip[t]).reverse(),mine:own?st.slice():null,hand:own?{f:h.f,s:h.s}:null,avail:own?skAvail(t):null}})}}
-  delete v.umiUsed;
+  delete v.umiUsed;delete v.iwaUsed;delete v.iwaScore;
+  if(v.iwa){const w=S.iwa,res=v.phase==='iwares',pts=iwaPts();
+    v.iwa={no:w.no,prompt:w.prompt,inGame:w.pl.includes(tk),mine:w.ans[tk]||null,done:w.pl.map(t=>({pid:pidOf(t),ok:!!w.ans[t]})),
+      groups:res?w.groups.map(g=>({label:g.label,mem:g.mem.map(pidOf),others:[...new Set(g.mem.map(t=>w.ans[t]))]})):null,
+      score:w.pl.map(t=>({pid:pidOf(t),total:(S.iwaScore[t]||0)+(res?pts[t]:0),plus:res?pts[t]:null})).sort((a,b)=>b.total-a.total)}}
   if(v.umi){const u=S.umi,end=v.phase==='umiend',isGm=tk===u.gm,q=UMI[u.q];
     v.umi={gm:pidOf(u.gm),isGm,title:q[0],prob:q[1],ans:(isGm||end)?q[2]:null,num:u.q+1,hints:u.hints,solved:u.solved?pidOf(u.solved):null,giveup:u.giveup,
       log:u.log.map(e=>({id:e.id,by:pidOf(e.by),kind:e.kind,text:e.text,ans:e.ans}))}}
@@ -599,6 +633,7 @@ function act(tk,d){
   else if(String(d.a).startsWith('ww')&&d.a!=='wwMin'){if(!wwAct(tk,d))return}
   else if(String(d.a).startsWith('sk')){if(!skAct(tk,d))return}
   else if(String(d.a).startsWith('umi')&&d.a!=='umiRot'){if(!umiAct(tk,d))return}
+  else if(String(d.a).startsWith('iwa')){if(!iwaAct(tk,d))return}
   else if(tk===token)hostAct(d);
   else return;
   broadcast();
@@ -606,7 +641,7 @@ function act(tk,d){
 function hostAct(d){
   if(d.a==='perCard'&&S.phase==='lobby')S.perCard=Math.max(1,Math.min(5,d.v|0));
   else if(d.a==='theme'){S.theme=String(d.theme||'').slice(0,40);S.low=String(d.low||'').slice(0,12);S.high=String(d.high||'').slice(0,12)}
-  else if(d.a==='game'&&S.phase==='lobby'&&['number','shitta','hb','ww','skull','umi'].includes(d.v))S.game=d.v;
+  else if(d.a==='game'&&S.phase==='lobby'&&['number','shitta','hb','ww','skull','umi','iwa'].includes(d.v))S.game=d.v;
   else if(d.a==='umiRot'&&S.phase==='lobby')S.st.umiRot=!!d.v;
   else if(d.a==='wwMin'&&S.phase==='lobby')S.st.wwMin=[2,3,5].includes(d.v)?d.v:3;
   else if(d.a==='digits'&&S.phase==='lobby')S.st.digits=d.v===4?4:3;
@@ -616,11 +651,11 @@ function hostAct(d){
   else if(d.a==='judge'&&S.phase==='lobby')S.st.rank=!!d.v;
   else if(d.a==='wordMode'&&S.phase==='lobby')S.st.wordMode=['mix','wa','world'][d.v]||'mix';
   else if(d.a==='forceRank'&&S.phase==='rank')finishRank();
-  else if(d.a==='start'){if(S.game==='shitta')startShitta();else if(S.game==='hb')startHb();else if(S.game==='ww')startWw();else if(S.game==='skull')startSk();else if(S.game==='umi')startUmi();else deal()}
+  else if(d.a==='start'){if(S.game==='shitta')startShitta();else if(S.game==='hb')startHb();else if(S.game==='ww')startWw();else if(S.game==='skull')startSk();else if(S.game==='umi')startUmi();else if(S.game==='iwa'){S.iwaScore={};S.iwa=null;startIwa()}else deal()}
   else if(d.a==='forceVote'&&S.phase==='vote')finishVote();
   else if(d.a==='hbSkip')hbSkip();
   else if(d.a==='reveal'&&S.phase==='play')reveal();
-  else if(d.a==='lobby'){S.phase='lobby';S.cards={};S.line=[];S.result=null;S.sp=null;S.hb=null;S.ww=null;S.sk=null;S.umi=null}
+  else if(d.a==='lobby'){S.phase='lobby';S.cards={};S.line=[];S.result=null;S.sp=null;S.hb=null;S.ww=null;S.sk=null;S.umi=null;S.iwa=null}
 }
 // ===== ワードウルフ：進行 =====
 const WW=[['うどん','そば'],['犬','猫'],['コーヒー','紅茶'],['海','プール'],['ラーメン','つけ麺'],['カレー','シチュー'],['野球','ソフトボール'],['新幹線','飛行機'],
@@ -735,6 +770,33 @@ function umiAct(tk,d){const u=S.umi;if(!u)return false;const gm=tk===u.gm;
   if(d.a==='umiGiveUp'&&S.phase==='umi'&&(gm||tk===token)){u.giveup=true;S.phase='umiend';return true}
   return false}
 
+// ===== 〇〇といえば：進行 =====
+const IWA=['夏といえば？','冬といえば？','赤い食べ物といえば？','黄色いものといえば？','おにぎりの具といえば？','お寿司のネタといえば？','カレーの具といえば？','ラーメンの味といえば？',
+ 'コンビニで買うものといえば？','動物園の人気者といえば？','果物といえば？','朝ごはんといえば？','学校の行事といえば？','冬のスポーツといえば？','日本の山といえば？','お祭りの屋台といえば？',
+ '鍋の具といえば？','おでんの具といえば？','お弁当のおかずといえば？','駄菓子といえば？','誕生日といえば？','クリスマスといえば？','お正月といえば？','遊園地の乗り物といえば？',
+ '海の生き物といえば？','ペットといえば？','虫といえば？','花といえば？','野菜といえば？','京都といえば？','大阪といえば？','北海道といえば？','沖縄といえば？',
+ '雨の日といえば？','台所にあるものといえば？','文房具といえば？','家電といえば？','楽器といえば？','スポーツといえば？','世界の国といえば？','乗り物といえば？',
+ '丸いものといえば？','白いものといえば？','甘いものといえば？','辛い食べ物といえば？','パンといえば？','飲み物といえば？','アイスの味といえば？','卵料理といえば？',
+ '中華料理といえば？','イタリア料理といえば？','ファミレスで頼むものといえば？','修学旅行の行き先といえば？','ゲームのジャンルといえば？','魔法使いが持っているものといえば？','お化け屋敷といえば？'];
+const iwaNorm=t=>String(t).trim().toLowerCase().normalize('NFKC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s・。、！!？?ー〜~「」『』（）()]/g,'');
+function startIwa(){const ps=S.players.filter(p=>p.on).map(p=>p.token);let left=IWA.map((_,i)=>i).filter(i=>!S.iwaUsed.includes(i));if(!left.length){S.iwaUsed=[];left=IWA.map((_,i)=>i)}
+  const q=pick(left);S.iwaUsed.push(q);ps.forEach(t=>{if(!(t in S.iwaScore))S.iwaScore[t]=0});
+  S.iwa={pl:ps,prompt:IWA[q],ans:{},groups:null,no:(S.iwa?S.iwa.no:0)+1};S.phase='iwa';S.round++}
+function iwaCheck(){const need=S.iwa.pl.filter(hbOn);if(need.every(t=>S.iwa.ans[t]))iwaReveal()}
+function iwaReveal(){const w=S.iwa,g={};for(const t of w.pl){const a=w.ans[t];if(!a)continue;const k=iwaNorm(a)||a;(g[k]=g[k]||{label:a,mem:[]}).mem.push(t)}
+  w.groups=Object.values(g).sort((a,b)=>b.mem.length-a.mem.length);S.phase='iwares'}
+function iwaPts(){const w=S.iwa,pts={};w.pl.forEach(t=>pts[t]=0);if(!w.groups)return pts;
+  const answered=w.pl.filter(t=>w.ans[t]).length;
+  for(const g of w.groups)for(const t of g.mem)pts[t]=g.mem.length-1+(w.groups.length===1&&answered>=2?3:0);return pts}
+function iwaAct(tk,d){const w=S.iwa;if(!w)return false;
+  if(d.a==='iwaAns'&&S.phase==='iwa'&&w.pl.includes(tk)){const t=String(d.v||'').trim().slice(0,20);if(!t)return false;w.ans[tk]=t;iwaCheck();return true}
+  if(tk!==token)return false;
+  if(d.a==='iwaOpen'&&S.phase==='iwa'){iwaReveal();return true}
+  if(d.a==='iwaMerge'&&S.phase==='iwares'){const a=d.from|0,b=d.to|0,G=w.groups;if(a===b||!G[a]||!G[b])return false;G[b].mem.push(...G[a].mem);G.splice(a,1);G.sort((x,y)=>y.mem.length-x.mem.length);return true}
+  if(d.a==='iwaNext'&&S.phase==='iwares'){const pts=iwaPts();for(const t in pts)S.iwaScore[t]=(S.iwaScore[t]||0)+pts[t];startIwa();return true}
+  if(d.a==='iwaReset'){S.iwaScore={};return true}
+  return false}
+
 // ===== 数字当て質問：進行 =====
 const AUTO={
  has:{q:p=>`数字「${p}」は入ってる？`,params:()=>[...'0123456789'],a:(s,p)=>s.includes(p)?'はい':'いいえ'},
@@ -830,11 +892,13 @@ let lastPhase='',lastRound=-1;
 function render(){
   const v=view;if(!v)return;
   const num=v.phase==='play'||v.phase==='result',shi=['sp','vote','rank','sres'].includes(v.phase),hbp=['hbset','hb','hbend'].includes(v.phase);
+  const iwp=['iwa','iwares'].includes(v.phase);$('iwa').classList.toggle('hide',!iwp);
+  if(iwp){for(const id of ['lobby','play','shitta','hb','ww','sk','umi'])$(id).classList.add('hide');renderIwa(v);lastPhase=v.phase;lastRound=v.round;return}
   const ump=['umi','umiend'].includes(v.phase);$('umi').classList.toggle('hide',!ump);
-  if(ump){for(const id of ['lobby','play','shitta','hb','ww','sk'])$(id).classList.add('hide');renderUmi(v);lastPhase=v.phase;lastRound=v.round;return}
+  if(ump){for(const id of ['lobby','play','shitta','hb','ww','sk','iwa'])$(id).classList.add('hide');renderUmi(v);lastPhase=v.phase;lastRound=v.round;return}
   const wwp=['wwtalk','wwvote','wwguess','wwres'].includes(v.phase),skp=['skplace','skturn','skbid','skflip','skres','skend'].includes(v.phase);
   $('ww').classList.toggle('hide',!wwp);$('sk').classList.toggle('hide',!skp);
-  if(wwp||skp){for(const id of ['lobby','play','shitta','hb'])$(id).classList.add('hide');if(wwp)renderWw(v);else renderSk(v);lastPhase=v.phase;lastRound=v.round;return}
+  if(wwp||skp){for(const id of ['lobby','play','shitta','hb','umi','iwa'])$(id).classList.add('hide');if(wwp)renderWw(v);else renderSk(v);lastPhase=v.phase;lastRound=v.round;return}
   $('hb').classList.toggle('hide',!hbp);if(hbp){$('lobby').classList.add('hide');$('play').classList.add('hide');$('shitta').classList.add('hide');renderHb(v);lastPhase=v.phase;lastRound=v.round;return}
   $('lobby').classList.toggle('hide',v.phase!=='lobby');$('play').classList.toggle('hide',!num);$('shitta').classList.toggle('hide',!shi);
   if(v.phase==='lobby')renderLobby(v);else if(num)renderPlay(v);else renderShitta(v);
@@ -849,7 +913,7 @@ function renderLobby(v){
   const on=v.players.filter(p=>p.on).length;
   $('startBtn').classList.toggle('hide',!v.isHost);$('startBtn').disabled=on<2;
   const seg=(id,items,cur,a)=>{$(id).innerHTML=items.map(([val,lab])=>`<button data-a="${a}" data-v="${val}" class="${cur===val?'on':''}" ${v.isHost?'':'disabled'}>${lab}</button>`).join('')};
-  seg('gameSeg',[['number','お題ナンバー'],['shitta','知ったかぶり'],['hb','数字当て質問'],['ww','ワードウルフ'],['skull','スカル'],['umi','ウミガメのスープ']],v.game,'game');
+  seg('gameSeg',[['number','お題ナンバー'],['shitta','知ったかぶり'],['hb','数字当て質問'],['ww','ワードウルフ'],['skull','スカル'],['umi','ウミガメのスープ'],['iwa','〇〇といえば']],v.game,'game');$('setIwa').classList.toggle('hide',v.game!=='iwa');
   seg('umiSeg',[[1,'順番に交代'],[0,'ホスト固定']],v.st.umiRot?1:0,'umiRot');$('setUmi').classList.toggle('hide',v.game!=='umi');
   seg('wwSeg',[[2,'2分'],[3,'3分'],[5,'5分']],v.st.wwMin,'wwMin');$('setWw').classList.toggle('hide',v.game!=='ww');$('setSk').classList.toggle('hide',v.game!=='skull');
   seg('digSeg',[[3,'3桁'],[4,'4桁']],v.st.digits,'digits');$('setHb').classList.toggle('hide',v.game!=='hb');
@@ -861,7 +925,7 @@ function renderLobby(v){
   $('judgeHelp').textContent=v.st.rank?'説明タイムのあとに本当の意味を発表。各自が自分以外のプレイヤーを「答えに近かった順・うまかった順」に並べ、平均順位で最終順位が決まります。':'説明タイムのあと「一番わかってなさそうな人」に投票。最多票の人が負け。';
   $('modeHelp').textContent=v.st.wolf?'1人以外には言葉の「本当の意味」が見えます。知らない1人はバレないように知ったかぶり！':'誰も意味を知りません。全員アドリブで、一番それっぽく説明できなかった人が負け。';
   $('setShi').classList.toggle('hide',v.game!=='shitta');$('setNum').classList.toggle('hide',v.game!=='number');
-  const minP=['shitta','ww','skull'].includes(v.game)?3:2;$('startBtn').disabled=on<minP;
+  const minP=['shitta','ww','skull','iwa'].includes(v.game)?3:2;$('startBtn').disabled=on<minP;
   if(v.game==='skull'&&on>6){$('lobbyMsg').textContent='スカルは最大6人です。先に入った6人が対戦し、他の人は観戦になります。';}
   else if(v.game==='hb'&&on>4){$('lobbyMsg').textContent='数字当て質問は最大4人です。先に入った4人が対戦し、他の人は観戦になります。';}
   else $('lobbyMsg').textContent=v.isHost?(on<minP?minP+'人以上集まったら開始できます。':(v.game==='number'?'準備OKなら開始！お題が空ならランダムで決まります。':'準備OKなら開始！話す順番はランダムです。')):'ホストの開始を待っています…';
@@ -872,6 +936,31 @@ let tTimer;const pushTheme=()=>{clearTimeout(tTimer);tTimer=setTimeout(()=>send(
 $('randTheme').onclick=()=>{const t=THEMES[Math.floor(Math.random()*THEMES.length)];$('themeIn').value=t[0];$('lowIn').value=t[1];$('highIn').value=t[2];pushTheme()};
 $('startBtn').onclick=()=>send({a:'start'});
 for(const id of ['gameSeg','secSeg','turnSeg','modeSeg','judgeSeg','wmSeg','digSeg','wwSeg','umiSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
+
+// ===== 〇〇といえば：描画 =====
+let iwaSel=null;
+function renderIwa(v){const w=v.iwa,P=Object.fromEntries(v.players.map(p=>[p.pid,p]));const nm=pid=>pid===v.myPid?'あなた':((P[pid]||{}).name||'?');
+  const res=v.phase==='iwares';if(!res)iwaSel=null;
+  $('iwaRound').textContent=`第${w.no}問`;$('iwaPrompt').textContent=w.prompt;
+  $('iwaIn').classList.toggle('hide',res||!w.inGame);
+  $('iwaMine').textContent=w.mine?`あなたの答え：「${w.mine}」（発表前なら変更OK）`:'';
+  if(lastRound!==v.round)$('iwaText').value='';
+  $('iwaWait').classList.toggle('hide',res);
+  const n=w.done.filter(x=>x.ok).length;$('iwaStatus').textContent=`回答済み ${n} / ${w.done.length}　全員そろうと発表！`;
+  $('iwaPl').innerHTML=w.done.map(x=>`<span style="${x.ok?'background:var(--ok);color:var(--cink)':''}">${esc(nm(x.pid))}${x.ok?' ✓':''}</span>`).join('');
+  $('iwaRes').classList.toggle('hide',!res);
+  if(res){const all=w.groups.length===1&&w.groups[0].mem.length>=2;
+    $('iwaMergeHelp').textContent=(all?'全員一致！ ボーナス+3点。':'')+(v.isHost?'同じ意味の答えは、2つのカードを順にタップすると1つにまとめられます。':'');
+    $('iwaGroups').innerHTML=w.groups.map((g,i)=>`<div class="grp ${v.isHost?'pick':''} ${iwaSel===i?'sel':''}" data-g="${i}"><div class="lab">${esc(g.label)}</div>${g.others.length>1?`<div class="mute" style="color:#6b5fb0">（${esc(g.others.join('／'))}）</div>`:''}<div class="mem">${g.mem.map(x=>esc(nm(x))).join('、')}</div><div class="pts">${g.mem.length>1?`${g.mem.length}人一致 → 各+${g.mem.length-1+(all?3:0)}点`:'ひとりだけ…0点'}</div></div>`).join('')}
+  $('iwaScore').innerHTML=w.score.map(x=>`<li><span>${esc(nm(x.pid))}</span><span class="plus">${x.plus?'+'+x.plus:''}</span><span>${x.total}点</span></li>`).join('');
+  let a='';if(v.isHost){if(!res)a='<button class="sub" id="iwaOpen">今の回答で発表</button>';else a='<button id="iwaNext">次のお題へ</button>';a+='<button class="sub" id="lobbyBtnI">ロビーへ戻る</button>'}else if(res)a='<span class="mute">ホストが次のお題を出すのを待っています</span>';
+  $('iwaActs').innerHTML=a;
+}
+$('iwaBtn').onclick=()=>{const t=$('iwaText').value.trim();if(t)send({a:'iwaAns',v:t})};
+$('iwaText').addEventListener('keydown',e=>{if(e.key==='Enter')$('iwaBtn').click()});
+$('iwaGroups').onclick=e=>{if(!view||!view.isHost)return;const c=e.target.closest('[data-g]');if(!c)return;const i=+c.dataset.g;
+  if(iwaSel===null){iwaSel=i;render()}else if(iwaSel===i){iwaSel=null;render()}else{const f=iwaSel;iwaSel=null;send({a:'iwaMerge',from:f,to:i})}};
+$('iwaActs').onclick=e=>{const id=e.target.id;if(id==='iwaOpen')send({a:'iwaOpen'});else if(id==='iwaNext')send({a:'iwaNext'});else if(id==='lobbyBtnI')send({a:'lobby'})};
 
 // ===== ウミガメのスープ：描画 =====
 function renderUmi(v){const u=v.umi,P=Object.fromEntries(v.players.map(p=>[p.pid,p]));const nm=pid=>pid===v.myPid?'あなた':((P[pid]||{}).name||'?');
