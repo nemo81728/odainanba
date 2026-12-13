@@ -91,6 +91,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
       <div><div class="mute">1人の持ち時間</div><div class="seg" id="secSeg"></div></div>
       <div><div class="mute">ターン数（全員が何周するか）</div><div class="seg" id="turnSeg"></div></div>
       <div><div class="mute">モード</div><div class="seg" id="modeSeg"></div><div class="mute" id="modeHelp" style="margin-top:4px"></div></div>
+      <div><div class="mute">言葉の雰囲気</div><div class="seg" id="wmSeg"></div></div>
       <div><div class="mute">決着のつけ方</div><div class="seg" id="judgeSeg"></div><div class="mute" id="judgeHelp" style="margin-top:4px"></div></div>
     </div>
     <div id="setWw" class="set hide">
@@ -201,7 +202,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 .tally .lose i{background:var(--ng)}
 </style>
 <section id="shitta" class="hide">
-  <div class="wordBox"><div class="lbl" id="shiLbl">今回の言葉</div><div class="big" id="wordShow"></div></div>
+  <div class="wordBox"><div class="lbl" id="shiLbl">今回の言葉</div><div class="big" id="wordShow"></div><div class="mute" id="readShow" style="font-size:18px;font-weight:800"></div></div>
   <div id="meanBox"></div>
   <div class="stage" id="spStage">
     <div class="panel speaker">
@@ -385,19 +386,51 @@ const qs=new URLSearchParams(location.search);if(qs.get('room'))$('codeIn').valu
 let peer=null,isHost=false,hostConn=null,myCode='',view=null;
 // ===== ホスト側の状態 =====
 let S=null;const conns=new Map(); // token -> conn
-function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3,wwMin:3,rank:false},sp:null,hb:null,ww:null,sk:null}}
+function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3,wwMin:3,rank:false,wordMode:'mix'},sp:null,hb:null,ww:null,sk:null}}
 let pidN=0;const addPlayer=(tk,name)=>S.players.push({token:tk,pid:'p'+(pidN++),name,on:true});
 // ===== 知ったかぶり：言葉と意味のランダム生成 =====
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const MORA='ア カ サ タ ナ ハ マ ヤ ラ ワ ガ ザ ダ バ パ イ キ シ チ ニ ヒ ミ リ ギ ジ ビ ピ ウ ク ス ツ ヌ フ ム ユ ル グ ズ ブ プ エ ケ セ テ ネ ヘ メ レ ゲ ゼ デ ベ ペ オ コ ソ ト ノ ホ モ ヨ ロ ゴ ゾ ド ボ ポ キャ キュ キョ シャ シュ ショ チャ チュ チョ ニャ リュ ジョ ピョ ファ フィ ティ ディ ヴァ'.split(' ');
-const MID=['ン','ー','ッ','',''];
-const TAIL=['ール','ティング','ゲン','ラム','ポン','ネシア','リウム','ッチ','ロジー','バーン','ドロ','チーノ','モス','ザード','','','',''];
-function genWord(){let w='';const n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++){w+=pick(MORA);if(i<n-1&&Math.random()<.35)w+=pick(MID)}w+=pick(TAIL);
-  w=w.replace(/ーー+/g,'ー').replace(/ッッ+/g,'ッ').replace(/ッ(ー|ン)/g,'$1');if(w.length<3)w+=pick(TAIL.filter(Boolean));return w}
-const M_ERA=['江戸時代の','北欧で生まれた','昭和の','南米発祥の','中世ヨーロッパの','最近SNSで流行っている','明治時代の','アフリカの','理系の研究室で使われる','漁師の間で使われる'];
-const M_WHAT=['料理','楽器','スポーツ','おまじない','掃除道具','あいさつ','ダンス','保存食','占い','ボードゲーム','髪型','工具','祭り','お菓子','ことわざ','寝具'];
-const M_HOW=['冬至の日にだけ使う','左手だけで扱う','3人以上で行う','必ず目を閉じてやる','雨の日に価値が上がる','結婚式でよく見かける','子どもが最初に覚える','失敗すると縁起が悪いとされる','職人しか正しく扱えない','満月の夜に効果が強まる'];
-function genMeaning(){return pick(M_ERA)+pick(M_WHAT)+'の一種で、'+pick(M_HOW)+'もの。'}
+// 言葉の「語感」と意味の「国・地域」をそろえて生成する
+const r1=a=>a[Math.floor(Math.random()*a.length)];
+const katas=(heads,mids,tails,min,max)=>{let w=r1(heads);const n=min+Math.floor(Math.random()*(max-min+1));for(let i=0;i<n;i++)w+=r1(mids);return (w+r1(tails)).replace(/ーー+/g,'ー').replace(/ッッ+/g,'ッ')};
+const HOW=['冬至の日にだけ登場する','3人以上で楽しむ','結婚式でよく見かける','子どもが最初に覚える','失敗すると縁起が悪いとされる','職人しか正しく扱えない','満月の夜に行うと良いとされる','地元の人しか知らない','年に一度しか作られない','お年寄りに大人気の','雨の日に価値が上がる','左手で扱うのが正式な'];
+const WHAT=['料理','楽器','遊び','おまじない','道具','あいさつ','踊り','保存食','占い','ボードゲーム','髪型','祭り','お菓子','ことわざ','寝具','飲み物','帽子'];
+const STYLES={
+ wa:{name:'和風',
+  gen(){if(Math.random()<.5){ // 漢字＋読み
+      const P=[['霧','きり'],['鶴','つる'],['月','つき'],['雪','ゆき'],['狐','きつね'],['竹','たけ'],['桜','さくら'],['雷','かみなり'],['千','ち'],['八','や'],['白','しら'],['黒','くろ'],['玉','たま'],['舞','まい'],['朧','おぼろ'],['蛍','ほたる'],['亀','かめ'],['柳','やなぎ'],['鈴','すず'],['苔','こけ'],['藍','あい'],['松','まつ'],['蓮','はす'],['烏','からす']];
+      const T=[['返し','がえし'],['餅','もち'],['笠','がさ'],['囃子','ばやし'],['結び','むすび'],['流し','ながし'],['寄せ','よせ'],['焼','やき'],['蒸し','むし'],['衣','ごろも'],['膳','ぜん'],['回し','まわし'],['詣で','もうで'],['踊り','おどり'],['巻','まき'],['箪笥','だんす'],['打ち','うち'],['灯籠','どうろう']];
+      const a=r1(P),b=Math.random()<.5?r1(P.filter(x=>x!==a)):null,t=r1(T);return{word:a[0]+(b?b[0]:'')+t[0],reading:a[1]+(b?b[1]:'')+t[1]}}
+    const M='あ い う え お か き く け こ さ し す せ そ た ち つ て と な に ぬ ね の は ひ ふ へ ほ ま み む め も や ゆ よ ら り る れ ろ わ が ぎ ぐ げ ご ざ じ ず ぜ ぞ だ ど ば び ぶ べ ぼ'.split(' ');
+    const T=['まき','ずし','おどり','もち','ざし','ぶし','がえし','ながし','ばやし','むすび','よせ','ごろも','づけ','だま','どり'];
+    let w='';const n=2+Math.floor(Math.random()*2);for(let i=0;i<n;i++)w+=r1(M);return{word:w+r1(T),reading:''}},
+  origin:['江戸時代の','平安時代の','京都の','東北地方に伝わる','漁村に伝わる','明治時代の','大正時代の','奈良の山奥に伝わる','城下町に伝わる','昭和の駄菓子屋で売られていた'],
+  what:['和菓子','作法','舞','郷土料理','お守り','伝統工芸','神事','わらべ歌','着物の柄','茶道具'],
+  how:['お盆にだけ作られる','神社に奉納される','正月に家族でやる','お殿様が好んだ','雨乞いのときに使われた','茶会の最後に出される','嫁入り道具のひとつだった']},
+ it:{name:'イタリア風',gen:()=>({word:katas(['ペ','ル','ボ','ガ','フィ','マ','ジョ','ヴァ','ト','カ'],['ル','チ','ラ','ロ','ネ','タ','ッチ','ベ','ン','ディ'],['ーノ','ッティ','ーナ','ッチョ','ローネ','ゼッタ','リーニ','ッツァ'],1,2),reading:''}),
+  origin:['イタリアの','シチリア島の','ローマ帝国時代の','ナポリの','ヴェネツィアの','トスカーナ地方の'],what:['パスタ','チーズ','ジェラート','オペラの技法','ワインの飲み方'],how:['マンマが日曜にだけ作る','ゴンドラの上で楽しむ']},
+ fr:{name:'フランス風',gen:()=>({word:katas(['ブ','ル','ド','ミ','ソ','ヴィ','ジャ','ポ','ク','フ'],['ラ','ン','ソ','ワ','レ','ロ','ボ','ム'],['ーヌ','ェット','ール','ージュ','ソワ','ボー','ティエ','ランス'],1,2),reading:''}),
+  origin:['フランスの','パリの下町の','プロヴァンス地方の','18世紀の宮廷で生まれた','ノルマンディー地方の','ブルゴーニュ地方の'],what:['焼き菓子','ソース','香水','社交ダンス','パン'],how:['貴族の朝食に欠かせなかった','カフェで常連だけが頼む']},
+ de:{name:'ドイツ風',gen:()=>({word:katas(['シュ','ブル','ク','ハ','ヴァ','ゲ','ト','フ','ア'],['ル','ト','ン','ツ','ラ','ベ','ガ','ッケ'],['ハイム','ブルク','シュタイン','ガルテン','ツェル','ヴルスト','マイスター','バッハ'],1,1),reading:''}),
+  origin:['ドイツの','バイエルン地方の','黒い森地方の','中世の修道院で生まれた','ベルリンの','アルプスの麓の村の'],what:['ソーセージ','ビールの飲み方','木工品','合唱','パン'],how:['オクトーバーフェストで欠かせない','職人ギルドに伝わる']},
+ ru:{name:'ロシア・東欧風',gen:()=>({word:katas(['ズ','ボ','ミ','ペ','ド','ヴォ','ス','カ','グ'],['ラ','ト','ロ','ヴ','ニ','チ','ル','ガ'],['ーフカ','スキー','ノフ','ーシャ','ヴィチ','ーニャ','チカ','ーク'],1,2),reading:''}),
+  origin:['ロシアの農村に伝わる','シベリアの','ポーランドの','チェコの','バルト海沿岸の','帝政時代の'],what:['スープ','人形','民族舞踊','冬の遊び','パイ'],how:['真冬に暖炉の前でやる','おばあちゃんから孫に受け継がれる']},
+ cn:{name:'中華風',gen:()=>{const S=['チン','ロン','パオ','シャン','フー','タン','メイ','ホン','リン','ジャオ','ウー','ツァイ','ミン','ラオ','ポー','シー'];let w='';const n=2+Math.floor(Math.random()*2);for(let i=0;i<n;i++)w+=r1(S);return{word:w,reading:''}},
+  origin:['中国の','清の時代の','四川省の','唐の時代の','香港の','雲南省の山奥の'],what:['点心','拳法の型','漢方','お茶の淹れ方','京劇の技'],how:['旧正月に欠かせない','皇帝に献上された']},
+ es:{name:'スペイン・中南米風',gen:()=>({word:katas(['エス','ペ','ラ','マ','ガ','ト','サ','パ','チ'],['ラ','ン','ル','ナ','ド','リ','カ','ソ'],['ーゴ','リート','ーダ','エスタ','ーニャ','ンチョ','ーロ','ティージャ'],1,2),reading:''}),
+  origin:['スペインの','メキシコの','アンデス山脈の','アルゼンチンの','アンダルシア地方の','カリブ海の島の'],what:['タパス','ギターの弾き方','ダンス','ソース','祭りの衣装'],how:['シエスタのあとに楽しむ','死者の日に飾られる']},
+ no:{name:'北欧風',gen:()=>({word:katas(['ヨ','ス','ク','フ','ビョ','ヴィ','ト','ラ','エ'],['ル','ン','ッケ','ラ','ス','ヴ','ド'],['ヨル','ッケ','スタ','ガルド','リュッゲ','ーラ','ヘイム','ソン'],1,1),reading:''}),
+  origin:['北欧の','スウェーデンの','ノルウェーのフィヨルドの','バイキング時代の','フィンランドの森の','アイスランドの'],what:['家具','パン','サウナの作法','編み物','冬の保存食'],how:['白夜の季節にだけやる','サウナのあとに楽しむ']},
+ en:{name:'イギリス風',gen:()=>({word:katas(['ウィ','ブラ','ハ','チェ','ク','ペ','グ','ロ','ス'],['ン','ル','ド','ル','ッチ','ム','ト'],['ウッド','シャー','トン','ブリッジ','ワース','フォード','ベリー','リー'],1,1),reading:''}),
+  origin:['イギリスの','スコットランドの','ロンドンの','ヴィクトリア朝の','ウェールズの','英国の田舎町の'],what:['紅茶の飲み方','スコーン','パブの遊び','ボードゲーム','帽子'],how:['アフタヌーンティーで出される','執事がこっそりやる']},
+ lab:{name:'無国籍・研究室',gen:()=>({word:katas(['ア','ネ','ゾ','キ','プ','メ','ト','リ','ガ'],['ロ','ネ','ミ','ト','ラ','ジ','ク','ヴ'],['リウム','ネシア','ロジー','トロン','マイト','ゲン','ザード','フィン'],1,2),reading:''}),
+  origin:['理系の研究室で使われる','最近SNSで流行っている','宇宙ステーションで生まれた','とある大学の学食に伝わる','IT企業の社内で使われる'],what:['実験器具','専門用語','健康法','アプリの機能','ボードゲーム'],how:['徹夜明けにやると効く','新人が最初に教わる']}
+};
+function genShittaWord(mode){const keys=Object.keys(STYLES);let pool=keys;
+  if(mode==='wa')pool=['wa'];else if(mode==='world')pool=keys.filter(k=>k!=='wa'&&k!=='lab');else pool=[...keys,'wa','wa']; // ミックスは和風多め
+  const st=STYLES[r1(pool)],w=st.gen();
+  const what=Math.random()<.6?r1(st.what):r1(WHAT),how=Math.random()<.5?r1(st.how):r1(HOW);
+  return{word:w.word,reading:w.reading,style:st.name,meaning:r1(st.origin)+what+'の一種で、'+how+'もの。'}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 function getName(){const n=$('nameIn').value.trim();if(!n){$('entryMsg').textContent='名前を入れてください';return null}try{localStorage.setItem('odai_name',n)}catch(e){}return n}
@@ -503,6 +536,7 @@ function hostAct(d){
   else if(d.a==='turns'&&S.phase==='lobby')S.st.turns=Math.max(1,Math.min(5,d.v|0));
   else if(d.a==='wolf'&&S.phase==='lobby')S.st.wolf=!!d.v;
   else if(d.a==='judge'&&S.phase==='lobby')S.st.rank=!!d.v;
+  else if(d.a==='wordMode'&&S.phase==='lobby')S.st.wordMode=['mix','wa','world'][d.v]||'mix';
   else if(d.a==='forceRank'&&S.phase==='rank')finishRank();
   else if(d.a==='start'){if(S.game==='shitta')startShitta();else if(S.game==='hb')startHb();else if(S.game==='ww')startWw();else if(S.game==='skull')startSk();else deal()}
   else if(d.a==='forceVote'&&S.phase==='vote')finishVote();
@@ -623,7 +657,8 @@ function hbSkip(){const h=S.hb;if(!h||S.phase!=='hb')return;h.pending=null;if(h.
 // ===== 知ったかぶり：進行 =====
 function startShitta(){
   const ps=shuffle(S.players.filter(p=>p.on).map(p=>p.token));
-  S.sp={word:genWord(),meaning:genMeaning(),wolf:S.st.wolf?pick(ps):null,order:ps,turn:0,total:ps.length*S.st.turns,endsAt:Date.now()+S.st.sec*1000,cur:'',log:[],votes:{}};
+  const gw=genShittaWord(S.st.wordMode);
+  S.sp={word:gw.word,reading:gw.reading,meaning:gw.meaning,wolf:S.st.wolf?pick(ps):null,order:ps,turn:0,total:ps.length*S.st.turns,endsAt:Date.now()+S.st.sec*1000,cur:'',log:[],votes:{}};
   S.phase='sp';S.round++;skipOffline();
 }
 function curTk(){return S.sp.order[S.sp.turn%S.sp.order.length]}
@@ -694,6 +729,7 @@ function renderLobby(v){
   seg('secSeg',[[5,'5秒'],[10,'10秒'],[15,'15秒'],[20,'20秒']],v.st.sec,'sec');
   seg('turnSeg',[[1,'1'],[2,'2'],[3,'3'],[4,'4']],v.st.turns,'turns');
   seg('modeSeg',[[0,'全員知らない'],[1,'1人だけ知らない']],v.st.wolf?1:0,'wolf');
+  seg('wmSeg',[[0,'ミックス'],[1,'和風だけ'],[2,'外国風だけ']],{mix:0,wa:1,world:2}[v.st.wordMode],'wordMode');
   seg('judgeSeg',[[0,'投票で負けを決める'],[1,'答え発表→順位付け']],v.st.rank?1:0,'judge');
   $('judgeHelp').textContent=v.st.rank?'説明タイムのあとに本当の意味を発表。各自が自分以外のプレイヤーを「答えに近かった順・うまかった順」に並べ、平均順位で最終順位が決まります。':'説明タイムのあと「一番わかってなさそうな人」に投票。最多票の人が負け。';
   $('modeHelp').textContent=v.st.wolf?'1人以外には言葉の「本当の意味」が見えます。知らない1人はバレないように知ったかぶり！':'誰も意味を知りません。全員アドリブで、一番それっぽく説明できなかった人が負け。';
@@ -708,7 +744,7 @@ let tTimer;const pushTheme=()=>{clearTimeout(tTimer);tTimer=setTimeout(()=>send(
 ['themeIn','lowIn','highIn'].forEach(id=>$(id).addEventListener('input',pushTheme));
 $('randTheme').onclick=()=>{const t=THEMES[Math.floor(Math.random()*THEMES.length)];$('themeIn').value=t[0];$('lowIn').value=t[1];$('highIn').value=t[2];pushTheme()};
 $('startBtn').onclick=()=>send({a:'start'});
-for(const id of ['gameSeg','secSeg','turnSeg','modeSeg','judgeSeg','digSeg','wwSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
+for(const id of ['gameSeg','secSeg','turnSeg','modeSeg','judgeSeg','wmSeg','digSeg','wwSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
 
 // ===== ワードウルフ：描画 =====
 let wwEnd=0;
@@ -865,7 +901,7 @@ $('hbActs').onclick=e=>{const id=e.target.id;if(id==='hbSkipBtn')send({a:'hbSkip
 let spEnd=0,spTotal=10000;
 function renderShitta(v){
   const sp=v.sp,P=Object.fromEntries(v.players.map(p=>[p.pid,p]));const nm=pid=>(P[pid]||{}).name||'?';
-  $('wordShow').textContent=sp.word;
+  $('wordShow').textContent=sp.word;$('readShow').textContent=sp.reading?'（'+sp.reading+'）':'';
   const done=v.phase==='sres';
   $('meanBox').innerHTML=done||v.phase==='rank'?`<div class="meaning">本当の意味：${esc(sp.meaning)}</div>`:
     (v.st.wolf?(sp.youWolf?'<div class="meaning wolf">あなたは意味を知らない側！バレないように知ったかぶりしよう</div>':(sp.meaning?`<div class="meaning">意味（知らない人が1人います）：${esc(sp.meaning)}</div>`:'')):'<div class="mute" style="text-align:center">誰も意味を知りません。それっぽく説明しよう！</div>');
