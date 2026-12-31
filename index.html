@@ -114,9 +114,10 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
       <div class="mute">全員に1〜100の数字が配られます。自分の数字だけが見えず、他の人の数字は見えています。手番の人は誰か1人に質問し（例：「私の数字はドラゴンボールでいうと誰くらい？」）、聞かれた人はお題に沿って答えます。全員が質問し終えたら自分の数字を予想。一番近かった人の勝ち。</div>
     </div>
     <div id="setWho" class="set hide">
-      <div><div class="mute">お題のジャンル</div><div class="seg" id="whoCatSeg"></div></div>
+      <div><div class="mute">お題の出し方</div><div class="seg" id="whoSrcSeg"></div></div>
+      <div id="whoCatBox"><div class="mute">お題のジャンル</div><div class="seg" id="whoCatSeg"></div></div>
       <div><div class="mute">1人のターン数</div><div class="seg" id="whoTurnSeg"></div></div>
-      <div class="mute">全員に物や人物がランダムに割り当てられます。自分のものだけ見えず、他の人のものは見えます（ジャンルだけは自分にも見えます）。自分の番に、誰か1人に「はい／いいえ」で答えられる質問をするか、正体を予想。予想は他の人が正解か判定します。早く当てた人ほど上位。</div>
+      <div class="mute">「みんなで考える」なら、各自が考えたお題がランダムに別の人へ割り当てられます（自分のお題が自分に来ることはありません）。全員に物や人物がランダムに割り当てられます。自分のものだけ見えず、他の人のものは見えます（ジャンルだけは自分にも見えます）。自分の番に、誰か1人に「はい／いいえ」で答えられる質問をするか、正体を予想。予想は他の人が正解か判定します。早く当てた人ほど上位。</div>
     </div>
     <div id="setHb" class="set hide">
       <div><div class="mute">モード</div><div class="seg" id="hbModeSeg"></div><div class="mute" id="hbModeHelp" style="margin-top:4px"></div></div>
@@ -486,6 +487,15 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 .odP.me .cat{color:var(--mute)}
 </style>
 <section id="who" class="hide">
+  <div class="panel hide" id="whoIn" style="display:grid;gap:10px">
+    <h2 style="font-size:22px">お題を考えよう</h2>
+    <div class="mute">あなたが考えたお題は、ランダムで誰か別の人に割り当てられます（自分には来ません）。物でも人物でも、みんなが知っていそうなものを。</div>
+    <input id="whoInW" maxlength="20" placeholder="お題（例：ピカチュウ、自由の女神）">
+    <input id="whoInC" maxlength="12" placeholder="ジャンル（例：キャラクター）※任意。本人へのヒントになります">
+    <button id="whoInBtn" class="y">決定</button>
+    <div class="mute" id="whoInInfo"></div>
+    <div class="pills" id="whoInPl"></div>
+  </div>
   <div id="whoMsg" style="text-align:center;font-weight:800;font-size:clamp(18px,3.5vw,24px)"></div>
   <div class="odGrid" id="whoGrid"></div>
   <div class="panel hide" id="whoTurn" style="display:grid;gap:10px">
@@ -527,7 +537,7 @@ const qs=new URLSearchParams(location.search);if(qs.get('room'))$('codeIn').valu
 let peer=null,isHost=false,hostConn=null,myCode='',view=null;
 // ===== ホスト側の状態 =====
 let S=null;const conns=new Map(); // token -> conn
-function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3,wwMin:3,rank:false,wordMode:'mix',umiRot:true,hbTurns:5,whoTurns:5,whoCat:'mix',odQ:2,odTheme:'',odLow:'',odHigh:''},sp:null,hb:null,ww:null,sk:null,umi:null,umiUsed:[],umiGm:-1,iwa:null,iwaScore:{},iwaUsed:[],od:null,who:null}}
+function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3,wwMin:3,rank:false,wordMode:'mix',umiRot:true,hbTurns:5,whoTurns:5,whoCat:'mix',whoSrc:'random',odQ:2,odTheme:'',odLow:'',odHigh:''},sp:null,hb:null,ww:null,sk:null,umi:null,umiUsed:[],umiGm:-1,iwa:null,iwaScore:{},iwaUsed:[],od:null,who:null}}
 let pidN=0;const addPlayer=(tk,name)=>S.players.push({token:tk,pid:'p'+(pidN++),name,on:true});
 // ===== 知ったかぶり：言葉と意味のランダム生成 =====
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -643,7 +653,7 @@ function onClientConn(c){
       broadcast()}
     else if(d.t==='act'&&c._tk)act(c._tk,d);
   });
-  c.on('close',()=>{if(c._tk&&conns.get(c._tk)===c){conns.delete(c._tk);const p=S.players.find(p=>p.token===c._tk);if(p)p.on=false;if(S.phase==='vote')checkVotes();if(S.phase==='rank')checkRanks();if(S.phase==='wwvote')wwCheck();if(S.phase==='iwa')iwaCheck();if(S.phase==='odguess')odCheck();broadcast()}});
+  c.on('close',()=>{if(c._tk&&conns.get(c._tk)===c){conns.delete(c._tk);const p=S.players.find(p=>p.token===c._tk);if(p)p.on=false;if(S.phase==='vote')checkVotes();if(S.phase==='rank')checkRanks();if(S.phase==='wwvote')wwCheck();if(S.phase==='iwa')iwaCheck();if(S.phase==='odguess')odCheck();if(S.phase==='whoin')whoInCheck();broadcast()}});
 }
 function viewFor(tk){const v=JSON.parse(JSON.stringify(S));
   if(v.phase==='play')for(const id in v.cards)if(v.cards[id].turn>S.turnNo)delete v.cards[id];
@@ -682,7 +692,8 @@ function viewFor(tk){const v=JSON.parse(JSON.stringify(S));
   delete v.umiUsed;delete v.iwaUsed;delete v.iwaScore;
   if(v.who){const w=S.who,end=v.phase==='whoend';
     v.who={turn:pidOf(w.pl[w.turn]),turnsMax:S.st.whoTurns,inGame:w.pl.includes(tk),
-      ps:w.pl.map((t,i)=>({pid:pidOf(t),cat:w.cat[t],word:(t===tk&&!end&&!w.solved[t])?null:w.word[t],solved:w.solved[t]||null,count:w.count[i]})),
+      collecting:v.phase==='whoin',mySub:w.subs[tk]||null,subDone:w.pl.map(t=>({pid:pidOf(t),ok:!!w.subs[t]})),
+      ps:w.pl.map((t,i)=>({pid:pidOf(t),cat:w.cat[t],author:w.author[t]?pidOf(w.author[t]):null,word:(t===tk&&!end&&!w.solved[t])?null:w.word[t],solved:w.solved[t]||null,count:w.count[i]})),
       pending:w.pending?{kind:w.pending.kind,by:pidOf(w.pending.by),to:w.pending.to?pidOf(w.pending.to):null,q:w.pending.q}:null,
       log:w.log.map(l=>({kind:l.kind,by:pidOf(l.by),to:l.to?pidOf(l.to):null,ansBy:l.ansBy?pidOf(l.ansBy):null,q:l.q,a:l.a})),order:w.order.map(pidOf)}}
   if(v.od){const o=S.od,res=v.phase==='odres';
@@ -719,7 +730,7 @@ function act(tk,d){
   else if(String(d.a).startsWith('sk')){if(!skAct(tk,d))return}
   else if(String(d.a).startsWith('umi')&&d.a!=='umiRot'){if(!umiAct(tk,d))return}
   else if(String(d.a).startsWith('iwa')){if(!iwaAct(tk,d))return}
-  else if(['whoAns','whoJudge','whoAsk','whoGuess','whoSkip','whoStop'].includes(d.a)){if(!whoAct(tk,d))return}
+  else if(['whoAns','whoJudge','whoAsk','whoGuess','whoSkip','whoStop','whoSub','whoForceIn'].includes(d.a)){if(!whoAct(tk,d))return}
   else if(['odAsk','odAnswer','odGuess','odSkip','odToGuess','odForce'].includes(d.a)){if(!odAct(tk,d))return}
   else if(tk===token)hostAct(d);
   else return;
@@ -729,6 +740,7 @@ function hostAct(d){
   if(d.a==='perCard'&&S.phase==='lobby')S.perCard=Math.max(1,Math.min(5,d.v|0));
   else if(d.a==='theme'){S.theme=String(d.theme||'').slice(0,40);S.low=String(d.low||'').slice(0,12);S.high=String(d.high||'').slice(0,12)}
   else if(d.a==='game'&&S.phase==='lobby'&&['number','shitta','hb','ww','skull','umi','iwa','od','who'].includes(d.v))S.game=d.v;
+  else if(d.a==='whoSrc'&&S.phase==='lobby')S.st.whoSrc=d.v?'custom':'random';
   else if(d.a==='whoCat'&&S.phase==='lobby')S.st.whoCat=['mix','thing','person'][d.v]||'mix';
   else if(d.a==='whoTurns'&&S.phase==='lobby')S.st.whoTurns=[3,5,7,10].includes(d.v)?d.v:5;
   else if(d.a==='odQn'&&S.phase==='lobby')S.st.odQ=Math.max(1,Math.min(5,d.v|0));
@@ -923,14 +935,24 @@ const WHO={
  場所:['東京タワー','遊園地','図書館','コンビニ','温泉','動物園','富士山','病院','空港','映画館','学校のプール','砂漠']
 };
 const WHO_CATS={mix:Object.keys(WHO),thing:['動物','食べ物','乗り物','道具','場所'],person:['職業','人物']};
-function startWho(){const ps=shuffle(S.players.filter(p=>p.on).map(p=>p.token));const cats=WHO_CATS[S.st.whoCat]||WHO_CATS.mix;
-  const all=shuffle(cats.flatMap(c=>WHO[c].map(w=>[c,w])));const word={},cat={};ps.forEach((t,i)=>{cat[t]=all[i][0];word[t]=all[i][1]});
-  S.who={pl:ps,word,cat,turn:0,count:ps.map(()=>0),pending:null,log:[],solved:{},order:[]};S.phase='who';S.round++;whoSkip0()}
+function startWho(){const ps=shuffle(S.players.filter(p=>p.on).map(p=>p.token));
+  S.who={pl:ps,word:{},cat:{},author:{},turn:0,count:ps.map(()=>0),pending:null,log:[],solved:{},order:[],subs:{}};S.round++;
+  if(S.st.whoSrc==='custom'){S.phase='whoin';return}
+  const cats=WHO_CATS[S.st.whoCat]||WHO_CATS.mix;const all=shuffle(cats.flatMap(c=>WHO[c].map(w=>[c,w])));
+  ps.forEach((t,i)=>{S.who.cat[t]=all[i][0];S.who.word[t]=all[i][1]});S.phase='who';whoSkip0()}
+function whoAssign(){const w=S.who,ps=w.pl;const pool=shuffle(Object.entries(WHO).flatMap(([c,ws])=>ws.map(x=>[c,x])));
+  const items=ps.map(t=>w.subs[t]?{author:t,w:w.subs[t].w,c:w.subs[t].c}:(it=>({author:null,w:it[1],c:it[0]}))(pool.pop()));
+  let perm;for(let k=0;k<500;k++){perm=shuffle(items.slice());if(perm.every((it,i)=>it.author!==ps[i]))break}
+  if(!perm.every((it,i)=>it.author!==ps[i])){perm=items.slice(1).concat(items[0])}
+  ps.forEach((t,i)=>{w.word[t]=perm[i].w;w.cat[t]=perm[i].c||'ジャンル不明';w.author[t]=perm[i].author});S.phase='who';whoSkip0()}
+function whoInCheck(){const w=S.who;if(w.pl.filter(hbOn).every(t=>w.subs[t]))whoAssign()}
 const whoLeft=()=>S.who.pl.filter((t,i)=>!S.who.solved[t]&&S.who.count[i]<S.st.whoTurns);
 function whoSkip0(){const w=S.who,n=w.pl.length;for(let k=0;k<n;k++){const t=w.pl[w.turn];if(!w.solved[t]&&w.count[w.turn]<S.st.whoTurns&&hbOn(t))return;w.turn=(w.turn+1)%n}
   if(!whoLeft().length)S.phase='whoend'}
 function whoEnd(){const w=S.who;w.count[w.turn]++;w.turn=(w.turn+1)%w.pl.length;if(!whoLeft().length){S.phase='whoend';return}whoSkip0()}
 function whoAct(tk,d){const w=S.who;if(!w)return false;const me=w.pl.indexOf(tk),cur=w.pl[w.turn];
+  if(d.a==='whoSub'&&S.phase==='whoin'&&me>=0){const x=String(d.w||'').trim().slice(0,20);if(!x)return false;w.subs[tk]={w:x,c:String(d.c||'').trim().slice(0,12)};whoInCheck();return true}
+  if(d.a==='whoForceIn'&&S.phase==='whoin'&&tk===token){whoAssign();return true}
   if(d.a==='whoAns'&&S.phase==='who'&&w.pending&&w.pending.kind==='q'&&w.pending.to===tk){const ok=['はい','いいえ','たぶん','どちらとも言えない'];if(!ok.includes(d.v))return false;
     w.log.push({...w.pending,a:d.v,ansBy:tk});w.pending=null;whoEnd();return true}
   if(d.a==='whoJudge'&&S.phase==='who'&&w.pending&&w.pending.kind==='guess'&&tk!==w.pending.by&&w.pl.includes(tk)){const g=w.pending;const ok=!!d.v;
@@ -1055,7 +1077,7 @@ let lastPhase='',lastRound=-1;
 function render(){
   const v=view;if(!v)return;
   const num=v.phase==='play'||v.phase==='result',shi=['sp','vote','rank','sres'].includes(v.phase),hbp=['hbset','hb','hbend'].includes(v.phase);
-  const whp=['who','whoend'].includes(v.phase);$('who').classList.toggle('hide',!whp);
+  const whp=['who','whoend','whoin'].includes(v.phase);$('who').classList.toggle('hide',!whp);
   if(whp){for(const id of ['lobby','play','shitta','hb','ww','sk','umi','iwa','od'])$(id).classList.add('hide');renderWho(v);lastPhase=v.phase;lastRound=v.round;return}
   const odp=['od','odguess','odres'].includes(v.phase);$('od').classList.toggle('hide',!odp);
   if(odp){for(const id of ['lobby','play','shitta','hb','ww','sk','umi','iwa','who'])$(id).classList.add('hide');renderOd(v);lastPhase=v.phase;lastRound=v.round;return}
@@ -1081,7 +1103,7 @@ function renderLobby(v){
   $('startBtn').classList.toggle('hide',!v.isHost);$('startBtn').disabled=on<2;
   const seg=(id,items,cur,a)=>{$(id).innerHTML=items.map(([val,lab])=>`<button data-a="${a}" data-v="${val}" class="${cur===val?'on':''}" ${v.isHost?'':'disabled'}>${lab}</button>`).join('')};
   seg('gameSeg',[['number','お題ナンバー'],['shitta','知ったかぶり'],['hb','数字当て質問'],['ww','ワードウルフ'],['skull','スカル'],['umi','ウミガメのスープ'],['iwa','〇〇といえば'],['od','おでこナンバー'],['who','わたしは誰？']],v.game,'game');
-  seg('whoCatSeg',[[0,'ミックス'],[1,'物だけ'],[2,'人物・職業']],{mix:0,thing:1,person:2}[v.st.whoCat],'whoCat');seg('whoTurnSeg',[[3,'3'],[5,'5'],[7,'7'],[10,'10']],v.st.whoTurns,'whoTurns');$('setWho').classList.toggle('hide',v.game!=='who');
+  seg('whoSrcSeg',[[0,'ランダムなお題'],[1,'みんなで考える']],v.st.whoSrc==='custom'?1:0,'whoSrc');$('whoCatBox').classList.toggle('hide',v.st.whoSrc==='custom');seg('whoCatSeg',[[0,'ミックス'],[1,'物だけ'],[2,'人物・職業']],{mix:0,thing:1,person:2}[v.st.whoCat],'whoCat');seg('whoTurnSeg',[[3,'3'],[5,'5'],[7,'7'],[10,'10']],v.st.whoTurns,'whoTurns');$('setWho').classList.toggle('hide',v.game!=='who');
   seg('odSeg',[[1,'1回'],[2,'2回'],[3,'3回'],[4,'4回']],v.st.odQ,'odQn');$('setOd').classList.toggle('hide',v.game!=='od');
   $('odThemeIn').disabled=!v.isHost;$('odRand').disabled=!v.isHost;if(!v.isHost||document.activeElement!==$('odThemeIn'))$('odThemeIn').value=v.st.odTheme;$('setIwa').classList.toggle('hide',v.game!=='iwa');
   seg('umiSeg',[[1,'順番に交代'],[0,'ホスト固定']],v.st.umiRot?1:0,'umiRot');$('setUmi').classList.toggle('hide',v.game!=='umi');
@@ -1107,11 +1129,20 @@ let tTimer;const pushTheme=()=>{clearTimeout(tTimer);tTimer=setTimeout(()=>send(
 ['themeIn','lowIn','highIn'].forEach(id=>$(id).addEventListener('input',pushTheme));
 $('randTheme').onclick=()=>{const t=THEMES[Math.floor(Math.random()*THEMES.length)];$('themeIn').value=t[0];$('lowIn').value=t[1];$('highIn').value=t[2];pushTheme()};
 $('startBtn').onclick=()=>send({a:'start'});
-for(const id of ['gameSeg','secSeg','turnSeg','modeSeg','judgeSeg','wmSeg','digSeg','hbModeSeg','hbTurnSeg','wwSeg','umiSeg','odSeg','whoCatSeg','whoTurnSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
+for(const id of ['gameSeg','secSeg','turnSeg','modeSeg','judgeSeg','wmSeg','digSeg','hbModeSeg','hbTurnSeg','wwSeg','umiSeg','odSeg','whoCatSeg','whoTurnSeg','whoSrcSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
 
 // ===== わたしは誰？：描画 =====
 let whoTgt=null;
 function renderWho(v){const w=v.who,P=Object.fromEntries(v.players.map(p=>[p.pid,p]));const nm=pid=>pid===v.myPid?'あなた':((P[pid]||{}).name||'?');
+  $('whoIn').classList.toggle('hide',!w.collecting);
+  if(lastRound!==v.round){$('whoInW').value='';$('whoInC').value=''}
+  for(const id of ['whoGrid','whoLog'])$(id).parentElement===$('who')?$(id).classList.toggle('hide',w.collecting):$(id).parentElement.classList.toggle('hide',w.collecting);
+  if(w.collecting){const n=w.subDone.filter(x=>x.ok).length;
+    $('whoInInfo').textContent=(w.mySub?`あなたのお題：「${w.mySub.w}」${w.mySub.c?'（'+w.mySub.c+'）':''}　変更OK。`:'')+`提出 ${n} / ${w.subDone.length}　全員そろうとスタート！`;
+    $('whoInPl').innerHTML=w.subDone.map(x=>`<span style="${x.ok?'background:var(--ok);color:var(--cink)':''}">${esc(nm(x.pid))}${x.ok?' ✓':''}</span>`).join('');
+    $('whoInW').closest('.panel').querySelectorAll('input,button').forEach(e=>e.disabled=!w.inGame);
+    $('whoMsg').textContent='';$('whoTurn').classList.add('hide');$('whoAns').classList.add('hide');
+    $('whoActs').innerHTML=v.isHost?'<button class="sub" id="whoForceInB">今のお題でスタート（未提出の人はランダム）</button><button class="sub" id="lobbyBtnWh">ロビーへ戻る</button>':'';return}
   const end=v.phase==='whoend',mi=w.ps.findIndex(p=>p.pid===v.myPid),mp=mi>=0?w.ps[mi]:null;
   let m='';
   if(!end){if(w.pending)m=w.pending.kind==='q'?`${nm(w.pending.by)} → ${nm(w.pending.to)} に質問中`:`${nm(w.pending.by)} の予想「${w.pending.q}」を判定中`;
@@ -1121,7 +1152,7 @@ function renderWho(v){const w=v.who,P=Object.fromEntries(v.players.map(p=>[p.pid
   const idx=w.ps.map((_,i)=>i);if(mi>0)idx.unshift(...idx.splice(mi,1));
   $('whoGrid').innerHTML=idx.map(i=>{const p=w.ps[i],me=p.pid===v.myPid&&!end&&!p.solved;const rk=w.order.indexOf(p.pid);
     const st=p.solved?`${rk+1}位・${p.solved}ターンで正解`:(end?'当てられず':`${p.count}/${w.turnsMax}`);
-    return `<div class="odP whoP ${me?'me':''} ${!end&&w.turn===p.pid&&!w.pending?'turn':''}"><div class="nm">${esc(nm(p.pid))}</div><div class="cat">ジャンル：${esc(p.cat)}</div><div class="n">${p.word==null?'？？？':esc(p.word)}</div><div class="g">${esc(st)}</div></div>`}).join('');
+    return `<div class="odP whoP ${me?'me':''} ${!end&&w.turn===p.pid&&!w.pending?'turn':''}"><div class="nm">${esc(nm(p.pid))}</div><div class="cat">ジャンル：${esc(p.cat)}${p.author?'・出題 '+esc(nm(p.author)):''}</div><div class="n">${p.word==null?'？？？':esc(p.word)}</div><div class="g">${esc(st)}</div></div>`}).join('');
   const myTurn=!end&&w.turn===v.myPid&&!w.pending;$('whoTurn').classList.toggle('hide',!myTurn);
   const tg=w.ps.map(p=>p.pid).filter(pid=>pid!==v.myPid);if(!tg.includes(whoTgt))whoTgt=tg[0]||null;
   $('whoTgt').innerHTML=tg.map(pid=>`<button data-t="${pid}" class="${pid===whoTgt?'on':''}">${esc(nm(pid))}</button>`).join('');
@@ -1144,7 +1175,9 @@ $('whoQBtn').onclick=()=>{const q=$('whoQ').value.trim();if(q&&whoTgt){send({a:'
 $('whoGBtn').onclick=()=>{const g=$('whoG').value.trim();if(g){send({a:'whoGuess',v:g});$('whoG').value=''}};
 for(const [i,b] of [['whoQ','whoQBtn'],['whoG','whoGBtn']])$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$(b).click()});
 $('whoAnsBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wa)send({a:'whoAns',v:b.dataset.wa});else if(b.dataset.wj)send({a:'whoJudge',v:b.dataset.wj==='1'})};
-$('whoActs').onclick=e=>{const id=e.target.id;if(id==='whoSkipB')send({a:'whoSkip'});else if(id==='whoStopB')send({a:'whoStop'});else if(id==='whoAgain')send({a:'start'});else if(id==='lobbyBtnWh')send({a:'lobby'})};
+$('whoInBtn').onclick=()=>{const x=$('whoInW').value.trim();if(x)send({a:'whoSub',w:x,c:$('whoInC').value.trim()})};
+$('whoInW').addEventListener('keydown',e=>{if(e.key==='Enter')$('whoInBtn').click()});
+$('whoActs').onclick=e=>{const id=e.target.id;if(id==='whoForceInB'){send({a:'whoForceIn'});return}if(id==='whoSkipB')send({a:'whoSkip'});else if(id==='whoStopB')send({a:'whoStop'});else if(id==='whoAgain')send({a:'start'});else if(id==='lobbyBtnWh')send({a:'lobby'})};
 
 // ===== おでこナンバー：描画 =====
 let odTgt=null;
