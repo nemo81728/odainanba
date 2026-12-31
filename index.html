@@ -56,7 +56,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   </div>
   <form id="entryForm" class="panel">
     <h2 style="font-size:24px">あそべるゲーム</h2>
-    <p class="mute" style="margin:0"><b style="color:var(--ac2)">お題ナンバー</b>：1〜100の数字をお題に沿った「キャラや物」で表現して、みんなで小さい順に並べる協力ゲーム。<br><b style="color:var(--ac2)">知ったかぶり</b>：ランダムに作られた謎の言葉を、持ち時間内にそれっぽく説明。最後に投票して「一番わかってなさそうな人」が負け。<br><b style="color:var(--ac2)">数字当て質問</b>（2〜4人）：みんなの秘密の数字を質問と予想で暴き合い、当てられたら脱落。最後まで残った人が勝ち。<br><b style="color:var(--ac2)">ワードウルフ</b>（3人〜）：1人だけ違うお題。話し合って少数派（ウルフ）を投票で見つけよう。<br><b style="color:var(--ac2)">スカル</b>（3〜6人）：花とドクロの円盤を伏せて置き、「何枚めくれるか」を競り合うブラフゲーム。2回成功で勝ち。<br><b style="color:var(--ac2)">ウミガメのスープ</b>（2人〜）：出題者だけが答えを知る謎の話。「はい／いいえ」で答えられる質問を重ねて真相を当てよう。<br><b style="color:var(--ac2)">〇〇といえば</b>（3人〜）：「夏といえば？」に全員で同時に答えて、みんなとそろえば得点。<br><b style="color:var(--ac2)">おでこナンバー</b>（2人〜）：自分の数字だけ見えない！ お題に沿って質問し、みんなの答えから自分の数字を当てよう。</p>
+    <p class="mute" style="margin:0"><b style="color:var(--ac2)">お題ナンバー</b>：1〜100の数字をお題に沿った「キャラや物」で表現して、みんなで小さい順に並べる協力ゲーム。<br><b style="color:var(--ac2)">知ったかぶり</b>：ランダムに作られた謎の言葉を、持ち時間内にそれっぽく説明。最後に投票して「一番わかってなさそうな人」が負け。<br><b style="color:var(--ac2)">数字当て質問</b>（2〜4人）：みんなの秘密の数字を質問と予想で暴き合い、当てられたら脱落。最後まで残った人が勝ち。<br><b style="color:var(--ac2)">ワードウルフ</b>（3人〜）：1人だけ違うお題。話し合って少数派（ウルフ）を投票で見つけよう。<br><b style="color:var(--ac2)">スカル</b>（3〜6人）：花とドクロの円盤を伏せて置き、「何枚めくれるか」を競り合うブラフゲーム。2回成功で勝ち。<br><b style="color:var(--ac2)">ウミガメのスープ</b>（2人〜）：出題者だけが答えを知る謎の話。「はい／いいえ」で答えられる質問を重ねて真相を当てよう。<br><b style="color:var(--ac2)">〇〇といえば</b>（3人〜）：「夏といえば？」に全員で同時に答えて、みんなとそろえば得点。<br><b style="color:var(--ac2)">おでこナンバー</b>（2人〜）：自分の数字だけ見えない！ お題に沿って質問し、みんなの答えから自分の数字を当てよう。<br><b style="color:var(--ac2)">わたしは誰？</b>（2人〜）：自分に割り当てられた物や人物だけ見えない！ 質問して正体を当てよう。</p>
     <label>名前<input id="nameIn" maxlength="12" placeholder="ニックネーム" required></label>
     <button type="button" id="createBtn">部屋を作る（ホスト）</button>
     <div class="row" style="flex-wrap:nowrap"><input id="codeIn" maxlength="4" placeholder="部屋コード4文字" style="text-transform:uppercase"><button type="button" id="joinBtn" class="y" style="flex:none">参加</button></div>
@@ -113,8 +113,14 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
       <div><div class="mute">お題（空ならランダム）</div><div class="row" style="flex-wrap:nowrap"><input id="odThemeIn" maxlength="40" placeholder="例：ドラゴンボールのキャラの強さ"><button class="sub" id="odRand" style="flex:none">ランダム</button></div></div>
       <div class="mute">全員に1〜100の数字が配られます。自分の数字だけが見えず、他の人の数字は見えています。手番の人は誰か1人に質問し（例：「私の数字はドラゴンボールでいうと誰くらい？」）、聞かれた人はお題に沿って答えます。全員が質問し終えたら自分の数字を予想。一番近かった人の勝ち。</div>
     </div>
+    <div id="setWho" class="set hide">
+      <div><div class="mute">お題のジャンル</div><div class="seg" id="whoCatSeg"></div></div>
+      <div><div class="mute">1人のターン数</div><div class="seg" id="whoTurnSeg"></div></div>
+      <div class="mute">全員に物や人物がランダムに割り当てられます。自分のものだけ見えず、他の人のものは見えます（ジャンルだけは自分にも見えます）。自分の番に、誰か1人に「はい／いいえ」で答えられる質問をするか、正体を予想。予想は他の人が正解か判定します。早く当てた人ほど上位。</div>
+    </div>
     <div id="setHb" class="set hide">
       <div><div class="mute">モード</div><div class="seg" id="hbModeSeg"></div><div class="mute" id="hbModeHelp" style="margin-top:4px"></div></div>
+      <div id="hbTurnBox"><div class="mute">1人のターン数</div><div class="seg" id="hbTurnSeg"></div></div>
       <div><div class="mute">秘密の数字の桁数（同じ数字は使えません）</div><div class="seg" id="digSeg"></div></div>
       <div class="mute" id="hbVsHelp">自分の番にできること：①自由な質問（相手が答える）②定番質問（自動で正直に答えが出る）③数字を予想（ヒット＆ブローが出る）。どれも「誰に対して行うか」を選びます。数字を当てられたら脱落、最後の1人が勝ち。2人戦では先攻が当てたら後攻にラストチャンスあり。</div>
     </div>
@@ -472,6 +478,30 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   <div class="actions" id="odActs"></div>
 </section>
 
+<!-- わたしは誰？ -->
+<style>
+#who{display:grid;gap:18px}
+.whoP .n{font-size:clamp(20px,3.5vw,28px);font-family:"Dela Gothic One";color:var(--ac);overflow-wrap:anywhere}
+.whoP .cat{font-size:12px;font-weight:800;color:#6b5fb0}
+.odP.me .cat{color:var(--mute)}
+</style>
+<section id="who" class="hide">
+  <div id="whoMsg" style="text-align:center;font-weight:800;font-size:clamp(18px,3.5vw,24px)"></div>
+  <div class="odGrid" id="whoGrid"></div>
+  <div class="panel hide" id="whoTurn" style="display:grid;gap:10px">
+    <div><div class="mute">誰に聞く？</div><div class="seg" id="whoTgt"></div></div>
+    <div class="row" style="flex-wrap:nowrap"><input id="whoQ" maxlength="60" placeholder="例：私は生き物ですか？"><button id="whoQBtn" style="flex:none">質問</button></div>
+    <div class="row" style="flex-wrap:nowrap"><input id="whoG" maxlength="20" placeholder="正体がわかったら入力"><button id="whoGBtn" class="y" style="flex:none">これだ！</button></div>
+  </div>
+  <div class="ansBox hide" id="whoAns">
+    <div class="mute" style="color:#6b5fb0;font-weight:800" id="whoAnsLbl"></div>
+    <div class="q" id="whoAnsQ"></div>
+    <div class="row" id="whoAnsBtns"></div>
+  </div>
+  <div class="panel"><h2 style="font-size:18px">質問と答え</h2><ul class="uLog" id="whoLog"></ul></div>
+  <div class="actions" id="whoActs"></div>
+</section>
+
 <p class="mute" style="text-align:center;margin-top:30px">ホストがページを閉じると部屋は終了します。通信はブラウザ同士の直接接続（PeerJS）です。</p>
 </main>
 
@@ -497,7 +527,7 @@ const qs=new URLSearchParams(location.search);if(qs.get('room'))$('codeIn').valu
 let peer=null,isHost=false,hostConn=null,myCode='',view=null;
 // ===== ホスト側の状態 =====
 let S=null;const conns=new Map(); // token -> conn
-function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3,wwMin:3,rank:false,wordMode:'mix',umiRot:true,odQ:2,odTheme:'',odLow:'',odHigh:''},sp:null,hb:null,ww:null,sk:null,umi:null,umiUsed:[],umiGm:-1,iwa:null,iwaScore:{},iwaUsed:[],od:null}}
+function newState(){return{game:'number',phase:'lobby',players:[],perCard:1,theme:'',low:'弱い',high:'強い',cards:{},line:[],round:0,turnNo:0,result:null,st:{sec:10,turns:3,wolf:false,digits:3,wwMin:3,rank:false,wordMode:'mix',umiRot:true,hbTurns:5,whoTurns:5,whoCat:'mix',odQ:2,odTheme:'',odLow:'',odHigh:''},sp:null,hb:null,ww:null,sk:null,umi:null,umiUsed:[],umiGm:-1,iwa:null,iwaScore:{},iwaUsed:[],od:null,who:null}}
 let pidN=0;const addPlayer=(tk,name)=>S.players.push({token:tk,pid:'p'+(pidN++),name,on:true});
 // ===== 知ったかぶり：言葉と意味のランダム生成 =====
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -633,7 +663,8 @@ function viewFor(tk){const v=JSON.parse(JSON.stringify(S));
   if(v.hb){const h=S.hb,done=v.phase==='hbend';
     v.hb={pl:h.pl.map(pidOf),me:h.pl.indexOf(tk),turn:h.turn,winner:h.winner?pidOf(h.winner):null,draw:h.draw,lastChance:h.last!==null&&!done,
       alive:h.pl.map(t=>h.alive[t]),rank:h.pl.map(t=>{const o=h.out.indexOf(t);return o<0?null:h.pl.length-o}),on:h.pl.map(hbOn),
-      self:h.self,solved:h.solved.map(pidOf),
+      self:h.self,solved:h.solved.map(pidOf),turnsMax:S.st.hbTurns,count:h.count.slice(),
+      close:done&&h.close?h.pl.map(t=>h.close[t]):null,closest:done&&h.closest?h.closest.map(pidOf):[],
       ready:h.pl.map(t=>!!h.secret[t]),secret:h.pl.map(t=>h.self?((t!==tk||done||h.solved.includes(t))?h.secret[t]:null):((t===tk||done||!h.alive[t])?(h.secret[t]||''):null)),
       pending:h.pending?{by:pidOf(h.pending.by),to:pidOf(h.pending.to),q:h.pending.q}:null,
       log:h.log.map(l=>({by:pidOf(l.by),to:pidOf(l.to),ansBy:l.ansBy?pidOf(l.ansBy):null,kind:l.kind,q:l.q,a:l.a}))}}
@@ -649,6 +680,11 @@ function viewFor(tk){const v=JSON.parse(JSON.stringify(S));
         return{pid:pidOf(t),alive:skAlive(t),wins:k.wins[t],discs:h.f+h.s,passed:!!k.passed[t],n:st.length,flip:k.flip[t],
           shown:st.slice(st.length-k.flip[t]).reverse(),mine:own?st.slice():null,hand:own?{f:h.f,s:h.s}:null,avail:own?skAvail(t):null}})}}
   delete v.umiUsed;delete v.iwaUsed;delete v.iwaScore;
+  if(v.who){const w=S.who,end=v.phase==='whoend';
+    v.who={turn:pidOf(w.pl[w.turn]),turnsMax:S.st.whoTurns,inGame:w.pl.includes(tk),
+      ps:w.pl.map((t,i)=>({pid:pidOf(t),cat:w.cat[t],word:(t===tk&&!end&&!w.solved[t])?null:w.word[t],solved:w.solved[t]||null,count:w.count[i]})),
+      pending:w.pending?{kind:w.pending.kind,by:pidOf(w.pending.by),to:w.pending.to?pidOf(w.pending.to):null,q:w.pending.q}:null,
+      log:w.log.map(l=>({kind:l.kind,by:pidOf(l.by),to:l.to?pidOf(l.to):null,ansBy:l.ansBy?pidOf(l.ansBy):null,q:l.q,a:l.a})),order:w.order.map(pidOf)}}
   if(v.od){const o=S.od,res=v.phase==='odres';
     v.od={theme:o.theme,low:o.low,high:o.high,turn:o.pl[o.turn%o.pl.length]?pidOf(o.pl[o.turn%o.pl.length]):null,asked:o.asked,total:o.total,inGame:o.pl.includes(tk),
       ps:o.pl.map(t=>({pid:pidOf(t),n:(t===tk&&!res)?null:o.num[t],g:res?(o.guess[t]||null):null,done:!!o.guess[t]})),myGuess:o.guess[tk]||null,
@@ -683,6 +719,7 @@ function act(tk,d){
   else if(String(d.a).startsWith('sk')){if(!skAct(tk,d))return}
   else if(String(d.a).startsWith('umi')&&d.a!=='umiRot'){if(!umiAct(tk,d))return}
   else if(String(d.a).startsWith('iwa')){if(!iwaAct(tk,d))return}
+  else if(['whoAns','whoJudge','whoAsk','whoGuess','whoSkip','whoStop'].includes(d.a)){if(!whoAct(tk,d))return}
   else if(['odAsk','odAnswer','odGuess','odSkip','odToGuess','odForce'].includes(d.a)){if(!odAct(tk,d))return}
   else if(tk===token)hostAct(d);
   else return;
@@ -691,24 +728,27 @@ function act(tk,d){
 function hostAct(d){
   if(d.a==='perCard'&&S.phase==='lobby')S.perCard=Math.max(1,Math.min(5,d.v|0));
   else if(d.a==='theme'){S.theme=String(d.theme||'').slice(0,40);S.low=String(d.low||'').slice(0,12);S.high=String(d.high||'').slice(0,12)}
-  else if(d.a==='game'&&S.phase==='lobby'&&['number','shitta','hb','ww','skull','umi','iwa','od'].includes(d.v))S.game=d.v;
+  else if(d.a==='game'&&S.phase==='lobby'&&['number','shitta','hb','ww','skull','umi','iwa','od','who'].includes(d.v))S.game=d.v;
+  else if(d.a==='whoCat'&&S.phase==='lobby')S.st.whoCat=['mix','thing','person'][d.v]||'mix';
+  else if(d.a==='whoTurns'&&S.phase==='lobby')S.st.whoTurns=[3,5,7,10].includes(d.v)?d.v:5;
   else if(d.a==='odQn'&&S.phase==='lobby')S.st.odQ=Math.max(1,Math.min(5,d.v|0));
   else if(d.a==='odThemeSet'&&S.phase==='lobby'){S.st.odTheme=String(d.theme||'').slice(0,40);S.st.odLow=String(d.low||'').slice(0,12);S.st.odHigh=String(d.high||'').slice(0,12)}
   else if(d.a==='umiRot'&&S.phase==='lobby')S.st.umiRot=!!d.v;
   else if(d.a==='wwMin'&&S.phase==='lobby')S.st.wwMin=[2,3,5].includes(d.v)?d.v:3;
   else if(d.a==='digits'&&S.phase==='lobby')S.st.digits=[2,3,4].includes(d.v)?d.v:3;
   else if(d.a==='hbMode'&&S.phase==='lobby')S.st.hbSelf=!!d.v;
+  else if(d.a==='hbTurns'&&S.phase==='lobby')S.st.hbTurns=[3,5,7,10].includes(d.v)?d.v:5;
   else if(d.a==='sec'&&S.phase==='lobby')S.st.sec=Math.max(5,Math.min(60,d.v|0));
   else if(d.a==='turns'&&S.phase==='lobby')S.st.turns=Math.max(1,Math.min(5,d.v|0));
   else if(d.a==='wolf'&&S.phase==='lobby')S.st.wolf=!!d.v;
   else if(d.a==='judge'&&S.phase==='lobby')S.st.rank=!!d.v;
   else if(d.a==='wordMode'&&S.phase==='lobby')S.st.wordMode=['mix','wa','world'][d.v]||'mix';
   else if(d.a==='forceRank'&&S.phase==='rank')finishRank();
-  else if(d.a==='start'){if(S.game==='shitta')startShitta();else if(S.game==='hb')startHb();else if(S.game==='ww')startWw();else if(S.game==='skull')startSk();else if(S.game==='umi')startUmi();else if(S.game==='iwa'){S.iwaScore={};S.iwa=null;startIwa()}else if(S.game==='od')startOd();else deal()}
+  else if(d.a==='start'){if(S.game==='shitta')startShitta();else if(S.game==='hb')startHb();else if(S.game==='ww')startWw();else if(S.game==='skull')startSk();else if(S.game==='umi')startUmi();else if(S.game==='iwa'){S.iwaScore={};S.iwa=null;startIwa()}else if(S.game==='od')startOd();else if(S.game==='who')startWho();else deal()}
   else if(d.a==='forceVote'&&S.phase==='vote')finishVote();
   else if(d.a==='hbSkip')hbSkip();
   else if(d.a==='reveal'&&S.phase==='play')reveal();
-  else if(d.a==='lobby'){S.phase='lobby';S.cards={};S.line=[];S.result=null;S.sp=null;S.hb=null;S.ww=null;S.sk=null;S.umi=null;S.iwa=null;S.od=null}
+  else if(d.a==='lobby'){S.phase='lobby';S.cards={};S.line=[];S.result=null;S.sp=null;S.hb=null;S.ww=null;S.sk=null;S.umi=null;S.iwa=null;S.od=null;S.who=null}
 }
 // ===== ワードウルフ：進行 =====
 const WW=[['うどん','そば'],['犬','猫'],['コーヒー','紅茶'],['海','プール'],['ラーメン','つけ麺'],['カレー','シチュー'],['野球','ソフトボール'],['新幹線','飛行機'],
@@ -872,6 +912,39 @@ function odAct(tk,d){const o=S.od;if(!o)return false;const cur=o.pl[o.turn%o.pl.
   if(d.a==='odForce'&&S.phase==='odguess'){odFinish();return true}
   return false}
 
+// ===== わたしは誰？：進行 =====
+const WHO={
+ 動物:['ライオン','ペンギン','キリン','パンダ','カンガルー','ゾウ','イルカ','コアラ','フクロウ','カメレオン','ハムスター','ラクダ','クジラ','ゴリラ','カピバラ','ナマケモノ'],
+ 食べ物:['ラーメン','おにぎり','カレーライス','たこ焼き','ショートケーキ','納豆','ピザ','お寿司','餃子','チョコレート','バナナ','目玉焼き','うどん','ポップコーン','梅干し','ハンバーガー'],
+ 乗り物:['新幹線','自転車','飛行機','消防車','潜水艦','観覧車','ヘリコプター','タクシー','ロケット','スケートボード','救急車','フェリー'],
+ 道具:['傘','歯ブラシ','電子レンジ','スマートフォン','掃除機','ハサミ','メガネ','冷蔵庫','目覚まし時計','ドライヤー','消しゴム','リモコン','扇風機','トイレットペーパー'],
+ 職業:['警察官','お医者さん','パイロット','パティシエ','消防士','先生','漁師','宇宙飛行士','美容師','忍者','YouTuber','弁護士'],
+ 人物:['織田信長','坂本龍馬','聖徳太子','エジソン','ナポレオン','クレオパトラ','アインシュタイン','モーツァルト','徳川家康','紫式部','ベートーヴェン','野口英世','レオナルド・ダ・ヴィンチ','ピカソ'],
+ 場所:['東京タワー','遊園地','図書館','コンビニ','温泉','動物園','富士山','病院','空港','映画館','学校のプール','砂漠']
+};
+const WHO_CATS={mix:Object.keys(WHO),thing:['動物','食べ物','乗り物','道具','場所'],person:['職業','人物']};
+function startWho(){const ps=shuffle(S.players.filter(p=>p.on).map(p=>p.token));const cats=WHO_CATS[S.st.whoCat]||WHO_CATS.mix;
+  const all=shuffle(cats.flatMap(c=>WHO[c].map(w=>[c,w])));const word={},cat={};ps.forEach((t,i)=>{cat[t]=all[i][0];word[t]=all[i][1]});
+  S.who={pl:ps,word,cat,turn:0,count:ps.map(()=>0),pending:null,log:[],solved:{},order:[]};S.phase='who';S.round++;whoSkip0()}
+const whoLeft=()=>S.who.pl.filter((t,i)=>!S.who.solved[t]&&S.who.count[i]<S.st.whoTurns);
+function whoSkip0(){const w=S.who,n=w.pl.length;for(let k=0;k<n;k++){const t=w.pl[w.turn];if(!w.solved[t]&&w.count[w.turn]<S.st.whoTurns&&hbOn(t))return;w.turn=(w.turn+1)%n}
+  if(!whoLeft().length)S.phase='whoend'}
+function whoEnd(){const w=S.who;w.count[w.turn]++;w.turn=(w.turn+1)%w.pl.length;if(!whoLeft().length){S.phase='whoend';return}whoSkip0()}
+function whoAct(tk,d){const w=S.who;if(!w)return false;const me=w.pl.indexOf(tk),cur=w.pl[w.turn];
+  if(d.a==='whoAns'&&S.phase==='who'&&w.pending&&w.pending.kind==='q'&&w.pending.to===tk){const ok=['はい','いいえ','たぶん','どちらとも言えない'];if(!ok.includes(d.v))return false;
+    w.log.push({...w.pending,a:d.v,ansBy:tk});w.pending=null;whoEnd();return true}
+  if(d.a==='whoJudge'&&S.phase==='who'&&w.pending&&w.pending.kind==='guess'&&tk!==w.pending.by&&w.pl.includes(tk)){const g=w.pending;const ok=!!d.v;
+    w.log.push({...g,a:ok?'正解！':'ちがう',ansBy:tk});if(ok){w.solved[g.by]=w.count[w.pl.indexOf(g.by)]+1;w.order.push(g.by)}w.pending=null;whoEnd();return true}
+  if(S.phase==='who'&&tk===cur&&!w.pending){
+    if(d.a==='whoAsk'){const tp=S.players.find(p=>p.pid===d.to);const to=tp&&tp.token;if(!to||to===tk||!w.pl.includes(to))return false;const q=String(d.v||'').trim().slice(0,60);if(!q)return false;w.pending={kind:'q',by:tk,to,q};return true}
+    if(d.a==='whoGuess'){const g=String(d.v||'').trim().slice(0,20);if(!g)return false;
+      if(iwaNorm(g)===iwaNorm(w.word[tk])){w.log.push({kind:'guess',by:tk,q:g,a:'正解！'});w.solved[tk]=w.count[me]+1;w.order.push(tk);whoEnd();return true}
+      w.pending={kind:'guess',by:tk,q:g};return true}}
+  if(tk!==token)return false;
+  if(d.a==='whoSkip'&&S.phase==='who'){w.pending=null;whoEnd();return true}
+  if(d.a==='whoStop'&&S.phase==='who'){w.pending=null;S.phase='whoend';return true}
+  return false}
+
 // ===== 数字当て質問：進行 =====
 const AUTO={
  has:{q:p=>`数字「${p}」は入ってる？`,params:()=>[...'0123456789'],a:(s,p)=>s.includes(p)?'はい':'いいえ'},
@@ -886,7 +959,13 @@ function randNum(n){return shuffle([...'0123456789']).slice(0,n).join('')}
 function startHb(){const self=!!S.st.hbSelf;const ps=shuffle(S.players.filter(p=>p.on).slice(0,self?8:4).map(p=>p.token));
   S.hb={pl:ps,self,secret:{},alive:Object.fromEntries(ps.map(t=>[t,true])),out:[],solved:[],turn:0,count:ps.map(()=>0),log:[],pending:null,last:null,winner:null,draw:false};
   if(self){ps.forEach(t=>S.hb.secret[t]=randNum(S.st.digits));S.phase='hb'}else S.phase='hbset';S.round++}
-function hbSelfEnd(){const h=S.hb,cur=h.turn;hbNext();if(!aliveTk().length||(h.solved.length&&h.turn<=cur))hbFinish()}
+function hbSelfEnd(){const h=S.hb,cur=h.turn;hbNext();
+  const left=h.pl.filter((t,i)=>h.alive[t]&&h.count[i]<S.st.hbTurns);
+  if(!aliveTk().length||(h.solved.length&&h.turn<=cur)||!left.length)hbSelfFinish()}
+function hbSelfFinish(){const h=S.hb;h.close={};for(const t of h.pl){const sec=+h.secret[t];let best=null;
+    for(const l of h.log)if(l.by===t&&l.kind==='guess'){const d=Math.abs(+l.q-sec);if(best===null||d<best)best=d}h.close[t]=best}
+  if(!h.solved.length){const vals=Object.values(h.close).filter(x=>x!==null);if(vals.length){const m=Math.min(...vals);h.closest=h.pl.filter(t=>h.close[t]===m)}else h.closest=[]}
+  hbFinish()}
 const hbOn=t=>(S.players.find(p=>p.token===t)||{}).on;
 const aliveTk=()=>S.hb.pl.filter(t=>S.hb.alive[t]);
 function hbNext(){const h=S.hb,n=h.pl.length;let i=h.turn;
@@ -905,7 +984,7 @@ function hbAct(tk,d){const h=S.hb;if(!h||!h.pl.includes(tk))return false;const m
     if(d.a==='ask'){const tp=S.players.find(p=>p.pid===d.to);const to=tp&&tp.token;if(!to||to===tk||!h.pl.includes(to))return false;const q=String(d.v||'').trim().slice(0,60);if(!q)return false;h.pending={by:tk,to,q};return true}
     if(d.a==='auto'){const A=AUTO[d.k];if(!A||!A.params(n).includes(String(d.p??'')))return false;h.log.push({by:tk,to:tk,kind:'auto',q:A.q(d.p),a:A.a(sec,d.p)});hbEndTurn();return true}
     if(d.a==='guess'){const x=String(d.v||'');if(!validNum(x,n))return false;let hit=0,blow=0;[...x].forEach((c,i)=>{if(sec[i]===c)hit++;else if(sec.includes(c))blow++});
-      h.log.push({by:tk,to:tk,kind:'guess',q:x,a:hit===n?'正解！':`${hit}ヒット ${blow}ブロー`});if(hit===n){h.solved.push(tk);h.alive[tk]=false}hbEndTurn();return true}
+      h.log.push({by:tk,to:tk,kind:'guess',q:x,a:hit===n?'正解！':'はずれ'});if(hit===n){h.solved.push(tk);h.alive[tk]=false}hbEndTurn();return true}
     return false}
   const tp=S.players.find(p=>p.pid===d.to);const to=tp&&tp.token;
   if(!to||to===tk||!h.alive[to])return false;
@@ -922,7 +1001,7 @@ function hbAct(tk,d){const h=S.hb;if(!h||!h.pl.includes(tk))return false;const m
     if(aliveTk().length===1){h.winner=tk;h.count[me]++;hbFinish();return true}
     hbEndTurn();return true}
   return false}
-function hbSkip(){const h=S.hb;if(!h||S.phase!=='hb')return;h.pending=null;if(h.self){hbSelfEnd();return}if(h.last!==null){hbEndTurn();return}hbNext()}
+function hbSkip(){const h=S.hb;if(!h||S.phase!=='hb')return;h.pending=null;if(h.self){h.count[h.turn]++;hbSelfEnd();return}if(h.last!==null){hbEndTurn();return}hbNext()}
 
 // ===== 知ったかぶり：進行 =====
 function startShitta(){
@@ -976,15 +1055,17 @@ let lastPhase='',lastRound=-1;
 function render(){
   const v=view;if(!v)return;
   const num=v.phase==='play'||v.phase==='result',shi=['sp','vote','rank','sres'].includes(v.phase),hbp=['hbset','hb','hbend'].includes(v.phase);
+  const whp=['who','whoend'].includes(v.phase);$('who').classList.toggle('hide',!whp);
+  if(whp){for(const id of ['lobby','play','shitta','hb','ww','sk','umi','iwa','od'])$(id).classList.add('hide');renderWho(v);lastPhase=v.phase;lastRound=v.round;return}
   const odp=['od','odguess','odres'].includes(v.phase);$('od').classList.toggle('hide',!odp);
-  if(odp){for(const id of ['lobby','play','shitta','hb','ww','sk','umi','iwa'])$(id).classList.add('hide');renderOd(v);lastPhase=v.phase;lastRound=v.round;return}
+  if(odp){for(const id of ['lobby','play','shitta','hb','ww','sk','umi','iwa','who'])$(id).classList.add('hide');renderOd(v);lastPhase=v.phase;lastRound=v.round;return}
   const iwp=['iwa','iwares'].includes(v.phase);$('iwa').classList.toggle('hide',!iwp);
-  if(iwp){for(const id of ['lobby','play','shitta','hb','ww','sk','umi','od'])$(id).classList.add('hide');renderIwa(v);lastPhase=v.phase;lastRound=v.round;return}
+  if(iwp){for(const id of ['lobby','play','shitta','hb','ww','sk','umi','od','who'])$(id).classList.add('hide');renderIwa(v);lastPhase=v.phase;lastRound=v.round;return}
   const ump=['umi','umiend'].includes(v.phase);$('umi').classList.toggle('hide',!ump);
-  if(ump){for(const id of ['lobby','play','shitta','hb','ww','sk','iwa','od'])$(id).classList.add('hide');renderUmi(v);lastPhase=v.phase;lastRound=v.round;return}
+  if(ump){for(const id of ['lobby','play','shitta','hb','ww','sk','iwa','od','who'])$(id).classList.add('hide');renderUmi(v);lastPhase=v.phase;lastRound=v.round;return}
   const wwp=['wwtalk','wwvote','wwguess','wwres'].includes(v.phase),skp=['skplace','skturn','skbid','skflip','skres','skend'].includes(v.phase);
   $('ww').classList.toggle('hide',!wwp);$('sk').classList.toggle('hide',!skp);
-  if(wwp||skp){for(const id of ['lobby','play','shitta','hb','umi','iwa','od'])$(id).classList.add('hide');if(wwp)renderWw(v);else renderSk(v);lastPhase=v.phase;lastRound=v.round;return}
+  if(wwp||skp){for(const id of ['lobby','play','shitta','hb','umi','iwa','od','who'])$(id).classList.add('hide');if(wwp)renderWw(v);else renderSk(v);lastPhase=v.phase;lastRound=v.round;return}
   $('hb').classList.toggle('hide',!hbp);if(hbp){$('lobby').classList.add('hide');$('play').classList.add('hide');$('shitta').classList.add('hide');renderHb(v);lastPhase=v.phase;lastRound=v.round;return}
   $('lobby').classList.toggle('hide',v.phase!=='lobby');$('play').classList.toggle('hide',!num);$('shitta').classList.toggle('hide',!shi);
   if(v.phase==='lobby')renderLobby(v);else if(num)renderPlay(v);else renderShitta(v);
@@ -999,14 +1080,15 @@ function renderLobby(v){
   const on=v.players.filter(p=>p.on).length;
   $('startBtn').classList.toggle('hide',!v.isHost);$('startBtn').disabled=on<2;
   const seg=(id,items,cur,a)=>{$(id).innerHTML=items.map(([val,lab])=>`<button data-a="${a}" data-v="${val}" class="${cur===val?'on':''}" ${v.isHost?'':'disabled'}>${lab}</button>`).join('')};
-  seg('gameSeg',[['number','お題ナンバー'],['shitta','知ったかぶり'],['hb','数字当て質問'],['ww','ワードウルフ'],['skull','スカル'],['umi','ウミガメのスープ'],['iwa','〇〇といえば'],['od','おでこナンバー']],v.game,'game');
+  seg('gameSeg',[['number','お題ナンバー'],['shitta','知ったかぶり'],['hb','数字当て質問'],['ww','ワードウルフ'],['skull','スカル'],['umi','ウミガメのスープ'],['iwa','〇〇といえば'],['od','おでこナンバー'],['who','わたしは誰？']],v.game,'game');
+  seg('whoCatSeg',[[0,'ミックス'],[1,'物だけ'],[2,'人物・職業']],{mix:0,thing:1,person:2}[v.st.whoCat],'whoCat');seg('whoTurnSeg',[[3,'3'],[5,'5'],[7,'7'],[10,'10']],v.st.whoTurns,'whoTurns');$('setWho').classList.toggle('hide',v.game!=='who');
   seg('odSeg',[[1,'1回'],[2,'2回'],[3,'3回'],[4,'4回']],v.st.odQ,'odQn');$('setOd').classList.toggle('hide',v.game!=='od');
   $('odThemeIn').disabled=!v.isHost;$('odRand').disabled=!v.isHost;if(!v.isHost||document.activeElement!==$('odThemeIn'))$('odThemeIn').value=v.st.odTheme;$('setIwa').classList.toggle('hide',v.game!=='iwa');
   seg('umiSeg',[[1,'順番に交代'],[0,'ホスト固定']],v.st.umiRot?1:0,'umiRot');$('setUmi').classList.toggle('hide',v.game!=='umi');
   seg('wwSeg',[[2,'2分'],[3,'3分'],[5,'5分']],v.st.wwMin,'wwMin');$('setWw').classList.toggle('hide',v.game!=='ww');$('setSk').classList.toggle('hide',v.game!=='skull');
   seg('digSeg',[[2,'2桁'],[3,'3桁'],[4,'4桁']],v.st.digits,'digits');
-  $('hbVsHelp').classList.toggle('hide',!!v.st.hbSelf);seg('hbModeSeg',[[0,'相手の数字を当てる'],[1,'自分の数字を当てる']],v.st.hbSelf?1:0,'hbMode');
-  $('hbModeHelp').textContent=v.st.hbSelf?'数字は自動で配られ、自分の数字だけ見えません（他の人の数字は見えます）。自分の番に、誰かに自由質問・定番質問（自動回答）・自分の数字の予想のどれか1つ。正解者が出たらその周の最後まで回して終了、正解した人が勝ち。':'自分で秘密の数字を決め、相手の数字を質問と予想で暴き合います。当てられたら脱落、最後の1人が勝ち。';$('setHb').classList.toggle('hide',v.game!=='hb');
+  $('hbVsHelp').classList.toggle('hide',!!v.st.hbSelf);$('hbTurnBox').classList.toggle('hide',!v.st.hbSelf);seg('hbTurnSeg',[[3,'3'],[5,'5'],[7,'7'],[10,'10']],v.st.hbTurns,'hbTurns');seg('hbModeSeg',[[0,'相手の数字を当てる'],[1,'自分の数字を当てる']],v.st.hbSelf?1:0,'hbMode');
+  $('hbModeHelp').textContent=v.st.hbSelf?'数字は自動で配られ、自分の数字だけ見えません（他の人の数字は見えます）。自分の番に、誰かに自由質問・定番質問（自動回答）・自分の数字の予想のどれか1つ。予想の結果は「正解／はずれ」だけ。正解者が出たらその周の最後まで回して終了。決められたターン内に誰も当てられなかったら、予想が一番近かった人の勝ち。':'自分で秘密の数字を決め、相手の数字を質問と予想で暴き合います。当てられたら脱落、最後の1人が勝ち。';$('setHb').classList.toggle('hide',v.game!=='hb');
   seg('secSeg',[[5,'5秒'],[10,'10秒'],[15,'15秒'],[20,'20秒']],v.st.sec,'sec');
   seg('turnSeg',[[1,'1'],[2,'2'],[3,'3'],[4,'4']],v.st.turns,'turns');
   seg('modeSeg',[[0,'全員知らない'],[1,'1人だけ知らない']],v.st.wolf?1:0,'wolf');
@@ -1025,7 +1107,44 @@ let tTimer;const pushTheme=()=>{clearTimeout(tTimer);tTimer=setTimeout(()=>send(
 ['themeIn','lowIn','highIn'].forEach(id=>$(id).addEventListener('input',pushTheme));
 $('randTheme').onclick=()=>{const t=THEMES[Math.floor(Math.random()*THEMES.length)];$('themeIn').value=t[0];$('lowIn').value=t[1];$('highIn').value=t[2];pushTheme()};
 $('startBtn').onclick=()=>send({a:'start'});
-for(const id of ['gameSeg','secSeg','turnSeg','modeSeg','judgeSeg','wmSeg','digSeg','hbModeSeg','wwSeg','umiSeg','odSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
+for(const id of ['gameSeg','secSeg','turnSeg','modeSeg','judgeSeg','wmSeg','digSeg','hbModeSeg','hbTurnSeg','wwSeg','umiSeg','odSeg','whoCatSeg','whoTurnSeg'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,val=b.dataset.v;send({a,v:a==='game'?val:+val})};
+
+// ===== わたしは誰？：描画 =====
+let whoTgt=null;
+function renderWho(v){const w=v.who,P=Object.fromEntries(v.players.map(p=>[p.pid,p]));const nm=pid=>pid===v.myPid?'あなた':((P[pid]||{}).name||'?');
+  const end=v.phase==='whoend',mi=w.ps.findIndex(p=>p.pid===v.myPid),mp=mi>=0?w.ps[mi]:null;
+  let m='';
+  if(!end){if(w.pending)m=w.pending.kind==='q'?`${nm(w.pending.by)} → ${nm(w.pending.to)} に質問中`:`${nm(w.pending.by)} の予想「${w.pending.q}」を判定中`;
+    else m=w.turn===v.myPid?'あなたの番：質問するか、正体を予想しよう':`${nm(w.turn)} の番`;if(mp&&!mp.solved)m+=`（あなた ${Math.min(mp.count+1,w.turnsMax)} / ${w.turnsMax} ターン目）`}
+  else m=w.order.length?`1位：${nm(w.order[0])}`:'誰も当てられませんでした';
+  $('whoMsg').textContent=m;$('whoMsg').style.color=end?'var(--ac2)':'';
+  const idx=w.ps.map((_,i)=>i);if(mi>0)idx.unshift(...idx.splice(mi,1));
+  $('whoGrid').innerHTML=idx.map(i=>{const p=w.ps[i],me=p.pid===v.myPid&&!end&&!p.solved;const rk=w.order.indexOf(p.pid);
+    const st=p.solved?`${rk+1}位・${p.solved}ターンで正解`:(end?'当てられず':`${p.count}/${w.turnsMax}`);
+    return `<div class="odP whoP ${me?'me':''} ${!end&&w.turn===p.pid&&!w.pending?'turn':''}"><div class="nm">${esc(nm(p.pid))}</div><div class="cat">ジャンル：${esc(p.cat)}</div><div class="n">${p.word==null?'？？？':esc(p.word)}</div><div class="g">${esc(st)}</div></div>`}).join('');
+  const myTurn=!end&&w.turn===v.myPid&&!w.pending;$('whoTurn').classList.toggle('hide',!myTurn);
+  const tg=w.ps.map(p=>p.pid).filter(pid=>pid!==v.myPid);if(!tg.includes(whoTgt))whoTgt=tg[0]||null;
+  $('whoTgt').innerHTML=tg.map(pid=>`<button data-t="${pid}" class="${pid===whoTgt?'on':''}">${esc(nm(pid))}</button>`).join('');
+  const pd=w.pending;let show=false;
+  if(!end&&pd&&pd.kind==='q'&&pd.to===v.myPid){show=true;const wd=(w.ps.find(p=>p.pid===pd.by)||{}).word;
+    $('whoAnsLbl').textContent=`${nm(pd.by)} の正体は「${wd}」。質問に答えよう`;$('whoAnsQ').textContent='「'+pd.q+'」';
+    $('whoAnsBtns').innerHTML=['はい','いいえ','たぶん','どちらとも言えない'].map((a,i)=>`<button data-wa="${a}" class="${i?'sub':''}" ${i?'style="background:#241a4d;color:#fff"':''}>${a}</button>`).join('')}
+  else if(!end&&pd&&pd.kind==='guess'&&pd.by!==v.myPid&&mp){show=true;const wd=(w.ps.find(p=>p.pid===pd.by)||{}).word;
+    $('whoAnsLbl').textContent=`${nm(pd.by)} の正体は「${wd}」。この予想は正解？（誰か1人が判定すればOK）`;$('whoAnsQ').textContent='「'+pd.q+'」';
+    $('whoAnsBtns').innerHTML='<button data-wj="1">正解！</button><button data-wj="0" class="sub" style="background:#241a4d;color:#fff">ちがう</button>'}
+  $('whoAns').classList.toggle('hide',!show);
+  $('whoLog').innerHTML=(pd&&!end?`<li><span class="who">${esc(nm(pd.by))}${pd.kind==='q'?' → '+esc(nm(pd.to)):'（予想）'}</span><span>${esc(pd.q)}</span><span class="mute">${pd.kind==='q'?'回答待ち…':'判定待ち…'}</span></li>`:'')+
+    (w.log.slice().reverse().map(l=>`<li class="${l.kind==='guess'?'solve':''}"><span class="who">${esc(nm(l.by))}${l.kind==='q'?' → '+esc(nm(l.to)):'（予想）'}</span><span>${esc(l.q)}</span><span><span class="chip ${l.a==='はい'||l.a==='正解！'?'yes':l.a==='いいえ'||l.a==='ちがう'?'no':'imp'}">${esc(l.a)}</span></span></li>`).join('')||(pd?'':'<li class="mute">まだありません</li>'));
+  let a='';if(v.isHost){if(!end)a='<button class="sub" id="whoSkipB">今の手番をスキップ</button><button class="sub" id="whoStopB">ここで終了</button>';else a='<button id="whoAgain">もう一回</button>';a+='<button class="sub" id="lobbyBtnWh">ロビーへ戻る</button>'}
+  else if(end)a='<span class="mute">ホストの操作を待っています</span>';
+  $('whoActs').innerHTML=a;
+}
+$('whoTgt').onclick=e=>{const b=e.target.closest('button[data-t]');if(b){whoTgt=b.dataset.t;render()}};
+$('whoQBtn').onclick=()=>{const q=$('whoQ').value.trim();if(q&&whoTgt){send({a:'whoAsk',to:whoTgt,v:q});$('whoQ').value=''}};
+$('whoGBtn').onclick=()=>{const g=$('whoG').value.trim();if(g){send({a:'whoGuess',v:g});$('whoG').value=''}};
+for(const [i,b] of [['whoQ','whoQBtn'],['whoG','whoGBtn']])$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$(b).click()});
+$('whoAnsBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wa)send({a:'whoAns',v:b.dataset.wa});else if(b.dataset.wj)send({a:'whoJudge',v:b.dataset.wj==='1'})};
+$('whoActs').onclick=e=>{const id=e.target.id;if(id==='whoSkipB')send({a:'whoSkip'});else if(id==='whoStopB')send({a:'whoStop'});else if(id==='whoAgain')send({a:'start'});else if(id==='lobbyBtnWh')send({a:'lobby'})};
 
 // ===== おでこナンバー：描画 =====
 let odTgt=null;
@@ -1220,7 +1339,7 @@ function renderHb(v){const h=v.hb,P=Object.fromEntries(v.players.map(p=>[p.pid,p
   const box=i=>{const s=h.secret[i];
     let st=v.phase==='hbset'?(h.ready[i]?'決定済み':'考え中…'):(h.alive[i]?'生存':`脱落（${h.rank[i]}位）`);
     if(done&&h.alive[i])st=h.draw?'引き分け':(h.winner===h.pl[i]?'優勝！':'負け');
-    if(h.self){const sv=h.solved.includes(h.pl[i]);st=done?(sv?'勝ち！':'負け'):(sv?'正解！':'挑戦中')}
+    if(h.self){const sv=h.solved.includes(h.pl[i]),cl=h.closest.includes(h.pl[i]);st=done?(sv?'正解で勝ち！':cl?'一番近くて勝ち！':'負け')+(h.close&&h.close[i]!==null&&!sv?`（差${h.close[i]}）`:''):(sv?'正解！':`挑戦中 ${h.count[i]}/${h.turnsMax}`)}
     if(!h.on[i])st+='・切断中';
     return `<div class="pl ${v.phase==='hb'&&h.turn===i?'turn':''} ${h.self||h.alive[i]||done&&!h.rank[i]?'':'dead'}"><div class="nm">${esc(lab(i))}</div><div class="sec ${s?'':'hid'}">${s?esc(s):'?'.repeat(n)}</div><div class="mute">${esc(st)}</div></div>`};
   const idx=h.pl.map((_,i)=>i);if(me>0)idx.unshift(...idx.splice(me,1));
@@ -1231,8 +1350,9 @@ function renderHb(v){const h=v.hb,P=Object.fromEntries(v.players.map(p=>[p.pid,p
   else if(v.phase==='hb'){
     if(h.pending)msg=h.pending.to===v.myPid?`${nm(h.pending.by)} からの質問に答えてください`:`${nm(h.pending.by)} → ${nm(h.pending.to)} に質問中（回答待ち）`;
     else if(h.lastChance)msg=h.turn===me?'相手が正解しました！ あなたのラストチャンス。当てれば引き分け！':`ラストチャンス：${lab(h.turn)} の番`;
-    else if(h.self)msg=(h.solved.length?`${h.solved.map(nm).join('、')} が正解！ この周の最後まで続きます。`:'')+(h.turn===me?'あなたの番：自分の数字を探ろう':`${nm(h.pl[h.turn])} の番`);
+    else if(h.self)msg=`ターン ${Math.min(h.turnsMax,(h.count[me>=0?me:0]||0)+1)} / ${h.turnsMax}　`+(h.solved.length?`${h.solved.map(nm).join('、')} が正解！ この周の最後まで続きます。`:'')+(h.turn===me?'あなたの番：自分の数字を探ろう':`${nm(h.pl[h.turn])} の番`);
     else msg=h.turn===me?'あなたの番：相手を選んで1つ行動しよう':(play&&!h.alive[me]?`脱落しました（観戦中）・${nm(h.pl[h.turn])} の番`:`${nm(h.pl[h.turn])} の番`)}
+  else if(done&&h.self&&!h.solved.length)msg=h.closest.length?`誰も当てられず… 一番近かった ${h.closest.map(nm).join('、')} の勝ち！`:'誰も予想しませんでした';
   else if(done&&h.self)msg=h.solved.length?(h.solved.includes(v.myPid)?(h.solved.length>1?'あなたも正解！ 勝ち：':'あなたの勝ち！'):'勝ち：')+(h.solved.length>1||!h.solved.includes(v.myPid)?h.solved.map(nm).join('、'):''):'誰も当てられませんでした';
   else if(done)msg=h.draw?'引き分け！':(h.winner===v.myPid?'あなたの優勝！':`${nm(h.winner)} の優勝！`);
   $('hbMsg').textContent=msg;$('hbMsg').style.color=done?'var(--ac2)':'';
